@@ -1,0 +1,6 @@
+<div *ngIf="isLoading" class="loader-wrapper" [class.loader-overlay]="overlay">
+  <div class="spinner-box">
+    <div class="spinner"></div>
+  </div>
+  <p *ngIf="text" class="loader-text">{{ text }}</p>
+</div>

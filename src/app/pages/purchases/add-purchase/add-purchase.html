@@ -1,0 +1,560 @@
+<div class="flex h-screen w-full flex-col overflow-hidden bg-slate-100">
+
+  <app-loader [isLoading]="isLoading" [overlay]="true" [text]="loaderText"></app-loader>
+
+  <!-- HEADER -->
+  <header class="shrink-0 border-b border-slate-200 bg-white px-4 py-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600">
+          <i class="fa-solid fa-file-invoice"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-slate-900">Purchase Entry</h1>
+          <p class="text-xs text-slate-500">{{ purchases.length }} item(s) in this bill</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select [(ngModel)]="selectedPendingId"
+                (ngModelChange)="loadPending()"
+                [disabled]="isLoading || editingRowId !== -1"
+                class="h-9 rounded-lg border border-slate-300 bg-white px-2 text-xs">
+          <option [ngValue]="null">Pending Bills ({{ pendingBills.length }})</option>
+          <option *ngFor="let b of pendingBills" [ngValue]="b.id">{{ b.label }}</option>
+        </select>
+
+        <input type="date"
+               [(ngModel)]="purchaseDate"
+               [disabled]="isLoading"
+               class="h-9 rounded-lg border border-slate-300 bg-white px-2 text-xs outline-none focus:border-blue-500">
+
+        <button type="button" (click)="saveAsPending()"
+                [disabled]="isLoading || editingRowId !== -1"
+                class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+          <i class="fa-solid fa-clock mr-1"></i> Save as Pending
+        </button>
+
+        <button type="button" (click)="clearBill()"
+                [disabled]="isLoading"
+                class="h-9 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-semibold text-rose-600 hover:bg-rose-100 disabled:opacity-50">
+          <i class="fa-solid fa-eraser mr-1"></i> Clear Bill
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- SCROLL AREA -->
+  <main class="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+
+    <!-- STEP 1: SUPPLIER -->
+    <section class="rounded-xl border border-slate-200 bg-white p-4">
+      <div class="mb-3 flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+          <span class="mr-1 rounded-full bg-blue-600 px-2 py-0.5 text-white">1</span> Supplier
+        </h2>
+
+        <div class="flex gap-3">
+          <button type="button" (click)="focusPaid()"
+                  class="text-xs font-semibold text-emerald-600 hover:text-emerald-800">
+            <i class="fa-solid fa-money-bill mr-1"></i>Payment
+          </button>
+          <button type="button" (click)="toggleNewSupplier()" [disabled]="isLoading"
+                  class="text-xs font-semibold text-blue-600 hover:text-blue-800">
+            {{ showNewSupplierForm ? 'Cancel New Supplier' : '+ New Supplier' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+
+        <div>
+          <label class="mb-1 block text-[11px] font-semibold text-slate-500">Supplier</label>
+          <select [(ngModel)]="selectedSupplierId"
+                  (ngModelChange)="onSupplierChange()"
+                  [disabled]="showNewSupplierForm || isLoading"
+                  class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2 text-xs">
+            <option [ngValue]="null">Select supplier</option>
+            <option *ngFor="let s of suppliers" [ngValue]="s.id">{{ s.id }} - {{ s.name }}</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="mb-1 block text-[11px] font-semibold text-slate-500">Name</label>
+          <input [(ngModel)]="supplier.name" [readonly]="!showNewSupplierForm" placeholder="Supplier name"
+                 class="h-9 w-full rounded-lg border border-slate-300 px-2 text-xs"
+                 [ngClass]="showNewSupplierForm ? 'bg-white' : 'bg-slate-100 text-slate-600'">
+        </div>
+
+        <div>
+          <label class="mb-1 block text-[11px] font-semibold text-slate-500">Phone</label>
+          <input [(ngModel)]="supplier.phone" [readonly]="!showNewSupplierForm" placeholder="Phone"
+                 class="h-9 w-full rounded-lg border border-slate-300 px-2 text-xs"
+                 [ngClass]="showNewSupplierForm ? 'bg-white' : 'bg-slate-100 text-slate-600'">
+        </div>
+
+        <div>
+          <label class="mb-1 block text-[11px] font-semibold text-slate-500">Company</label>
+          <input [(ngModel)]="supplier.company" [readonly]="!showNewSupplierForm" placeholder="Company"
+                 class="h-9 w-full rounded-lg border border-slate-300 px-2 text-xs"
+                 [ngClass]="showNewSupplierForm ? 'bg-white' : 'bg-slate-100 text-slate-600'">
+        </div>
+
+        <div>
+          <label class="mb-1 block text-[11px] font-semibold text-slate-500">Location</label>
+          <input [(ngModel)]="supplier.location" [readonly]="!showNewSupplierForm" placeholder="Location"
+                 class="h-9 w-full rounded-lg border border-slate-300 px-2 text-xs"
+                 [ngClass]="showNewSupplierForm ? 'bg-white' : 'bg-slate-100 text-slate-600'">
+        </div>
+
+        <div>
+          <label class="mb-1 block text-[11px] font-semibold text-slate-500">Balance</label>
+          <input [value]="supplier.balance | number:'1.2-2'" readonly
+                 class="h-9 w-full rounded-lg border border-rose-200 bg-rose-50 px-2 text-right text-xs font-bold text-rose-700">
+        </div>
+      </div>
+
+      <div *ngIf="showNewSupplierForm" class="mt-3 flex justify-end">
+        <button type="button" (click)="saveNewSupplier()" [disabled]="isLoading"
+                class="h-9 rounded-lg bg-emerald-600 px-4 text-xs font-semibold text-white hover:bg-emerald-700">
+          <i class="fa-solid fa-check mr-1"></i> Save Supplier
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 2: ITEMS -->
+    <section class="rounded-xl border border-slate-200 bg-white">
+      <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+          <span class="mr-1 rounded-full bg-blue-600 px-2 py-0.5 text-white">2</span> Items
+          <span class="ml-2 font-normal normal-case text-slate-400">Enter / Tab = next field &middot; Enter on last field = save and add next row</span>
+        </h2>
+
+        <button type="button" (click)="addNewRow()"
+                [disabled]="editingRowId !== -1 || isLoading || isSaving"
+                class="inline-flex h-9 items-center gap-2 rounded-lg bg-blue-600 px-4 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
+          <i class="fa-solid fa-plus"></i> Add Item
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[2800px] border-collapse whitespace-nowrap text-left text-[11px]">
+
+          <thead class="bg-slate-800 text-slate-100">
+            <tr>
+              <th class="sticky left-0 z-20 w-12 border-r border-slate-700 bg-slate-800 p-3 text-center">#</th>
+              <th class="min-w-[110px] border-r border-slate-700 p-3">Category</th>
+              <th class="min-w-[110px] border-r border-slate-700 p-3">Subcategory</th>
+              <th class="min-w-[110px] border-r border-slate-700 p-3">Barcode</th>
+              <th class="min-w-[190px] border-r border-slate-700 p-3">Product Name (ENG)</th>
+              <th class="min-w-[130px] border-r border-slate-700 p-3">Product Name (URD)</th>
+              <th class="min-w-[75px] border-r border-slate-700 p-3">Unit</th>
+              <th class="min-w-[120px] border-r border-slate-700 p-3">Customer</th>
+              <th class="min-w-[95px] border-r border-slate-700 p-3 text-right">Cost</th>
+              <th class="min-w-[75px] border-r border-slate-700 p-3 text-right">Qty</th>
+              <th class="min-w-[85px] border-r border-slate-700 p-3 text-right">Loading</th>
+              <th class="min-w-[90px] border-r border-slate-700 p-3 text-right">Unloading</th>
+              <th class="min-w-[85px] border-r border-slate-700 p-3 text-right">Karaya</th>
+              <th class="min-w-[95px] border-r border-slate-700 p-3 text-right">Load Maz</th>
+              <th class="min-w-[95px] border-r border-slate-700 p-3 text-right">UnLoad Maz</th>
+              <th class="min-w-[110px] border-r border-slate-700 p-3">Driver</th>
+              <th class="min-w-[95px] border-r border-slate-700 p-3 text-right">Other Amt</th>
+              <th class="min-w-[145px] border-r border-slate-700 p-3">Other Desc</th>
+              <th class="min-w-[105px] border-r border-slate-700 p-3 text-right">Sale Price</th>
+              <th class="min-w-[85px] border-r border-slate-700 p-3 text-right">Margin</th>
+              <th class="min-w-[115px] border-r border-slate-700 p-3">Company Inv</th>
+              <th class="min-w-[130px] border-r border-slate-700 p-3">Inv Date</th>
+              <th class="min-w-[120px] border-r border-slate-700 bg-blue-900 p-3 text-right">Purchase Total</th>
+              <th class="min-w-[120px] border-r border-slate-700 bg-emerald-900 p-3 text-right">Total Cost</th>
+              <th class="sticky right-0 z-20 w-28 border-l border-slate-700 bg-slate-800 p-3 text-center">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-slate-100">
+
+            <tr *ngFor="let item of purchases"
+                class="hover:bg-slate-50"
+                [ngClass]="editingRowId === item.sNo ? 'bg-blue-50/60 editing-row' : ''">
+
+              <td class="sticky left-0 z-10 border-r border-slate-200 p-3 text-center font-bold"
+                  [ngClass]="editingRowId === item.sNo ? 'bg-blue-50' : 'bg-white'">
+                {{ item.sNo }}
+              </td>
+
+              <!-- EDIT MODE -->
+              <ng-container *ngIf="editingRowId === item.sNo; else displayMode">
+
+                <td class="border-r p-1">
+                  <input data-nav="category" [(ngModel)]="item.category"
+                         (keydown.enter)="focusNext($event)" class="w-full rounded border p-1.5">
+                </td>
+
+                <td class="border-r p-1">
+                  <input data-nav="subcategory" [(ngModel)]="item.subCategory"
+                         (keydown.enter)="focusNext($event)" class="w-full rounded border p-1.5">
+                </td>
+
+                <td class="border-r p-1">
+                  <input data-nav="barcode"
+                         [(ngModel)]="item.productCode"
+                         (keydown)="onBarcodeKey($any($event), item)"
+                         placeholder="Barcode"
+                         autocomplete="off"
+                         class="w-full rounded border p-1.5">
+                </td>
+
+                <!-- PRODUCT SEARCH -->
+                <td class="relative border-r p-1">
+                  <input data-nav="product"
+                         [ngModel]="productSearchQuery"
+                         (ngModelChange)="onSearchType($event, item)"
+                         (focus)="openSuggestions(item)"
+                         (keydown)="onProductKey($any($event), item)"
+                         (blur)="closeSuggestions()"
+                         autocomplete="off"
+                         placeholder="Search product / barcode"
+                         class="w-full rounded border p-1.5">
+
+                  <div *ngIf="showSuggestions && filteredSuggestions.length"
+                       class="absolute left-1 top-full z-50 mt-1 max-h-56 w-80 overflow-y-auto rounded-lg border bg-white py-1 shadow-xl">
+                    <button type="button"
+                            tabindex="-1"
+                            *ngFor="let p of filteredSuggestions; let i = index"
+                            (mousedown)="$event.preventDefault(); selectProduct(item, p)"
+                            (mouseenter)="activeIndex = i"
+                            [ngClass]="i === activeIndex ? 'bg-blue-100' : 'bg-white'"
+                            class="flex w-full items-center justify-between gap-3 border-b px-3 py-2 text-left hover:bg-blue-50">
+                      <span class="min-w-0">
+                        <span class="block truncate font-semibold text-slate-800">{{ p.name }}</span>
+                        <span class="block text-[10px] text-slate-500">{{ p.barcode }} · {{ p.category }}</span>
+                      </span>
+                      <span class="shrink-0 font-bold text-blue-600">Rs {{ p.costPrice | number:'1.2-2' }}</span>
+                    </button>
+                  </div>
+                </td>
+
+                <td class="border-r p-1">
+                  <input data-nav="urd" dir="auto" [(ngModel)]="item.nameURD"
+                         (keydown.enter)="focusNext($event)" class="w-full rounded border p-1.5">
+                </td>
+
+                <td class="border-r p-1">
+                  <select data-nav="unit" [(ngModel)]="item.unit"
+                          (keydown.enter)="focusNext($event)" class="w-full rounded border p-1.5">
+                    <option value="Piece">Piece</option>
+                    <option value="KG">KG</option>
+                    <option value="Bag">Bag</option>
+                  </select>
+                </td>
+
+                <td class="border-r p-1">
+                  <input data-nav="customer" [(ngModel)]="item.customerName"
+                         (keydown.enter)="focusNext($event)" class="w-full rounded border p-1.5">
+                </td>
+
+                <td class="border-r p-1">
+                  <input data-nav="cost" type="number" min="0" step="0.01"
+                         [(ngModel)]="item.costPrice" (ngModelChange)="calculateTotals(item)"
+                         (focus)="selectAll($event)" (keydown.enter)="focusNext($event)"
+                         class="w-full rounded border p-1.5 text-right">
+                </td>
+
+                <td class="border-r p-1">
+                  <input data-nav="qty" type="number" min="0" step="0.01"
+                         [(ngModel)]="item.quantity" (ngModelChange)="calculateTotals(item)"
+                         (focus)="selectAll($event)" (keydown.enter)="focusNext($event)"
+                         class="w-full rounded border p-1.5 text-right">
+                </td>
+
+                <td class="border-r p-1">
+                  <input data-nav="loading" type="number" min="0" step="0.01"
+                         [(ngModel)]="item.loading" (ngModelChange)="calculateTotals(item)"
+                         (focus)="selectAll($event)" (keydown.enter)="focusNext($event)"
+                         class="w-full rounded border p-1.5 text-right">
+                </td>
+
+                <td class="border-r p-1">
+                  <input data-nav="unloading" type="number" min="0" step="0.01"
+                         [(ngModel)]="item.unLoading" (ngModelChange)="calculateTotals(item)"
+                         (focus)="selectAll($event)" (keydown.enter)="focusNext($event)"
+                         class="w-full rounded border p-1.5 text-right">
+                </td>
+
+                <td class="border-r p-1">
+                  <input data-nav="karaya" type="number" min="0" step="0.01"
+                         [(ngModel)]="item.karaya" (ngModelChange)="calculateTotals(item)"
+                         (focus)="selectAll($event)" (keydown.enter)="focusNext($event)"
+                         class="w-full rounded border p-1.5 text-right">
+                </td>
+
+                <td class="border-r p-1">
+                  <input data-nav="loadmaz" type="number" min="0" step="0.01"
+                         [(ngModel)]="item.loadingMazdoor" (ngModelChange)="calculateTotals(item)"
+                         (focus)="selectAll($event)" (keydown.enter)="focusNext($event)"
+                         class="w-full rounded border p-1.5 text-right">
+                </td>
+
+                <td class="border-r p-1">
+                  <input data-nav="unloadmaz" type="number" min="0" step="0.01"
+                         [(ngModel)]="item.unLoadingMazdoor" (ngModelChange)="calculateTotals(item)"
+                         (focus)="selectAll($event)" (keydown.enter)="focusNext($event)"
+                         class="w-full rounded border p-1.5 text-right">
+                </td>
+
+                <td class="border-r p-1">
+                  <input data-nav="driver" [(ngModel)]="item.driverName"
+                         (keydown.enter)="focusNext($event)" class="w-full rounded border p-1.5">
+                </td>
+
+                <td class="border-r p-1">
+                  <input data-nav="otheramt" type="number" min="0" step="0.01"
+                         [(ngModel)]="item.otherAmount" (ngModelChange)="calculateTotals(item)"
+                         (focus)="selectAll($event)" (keydown.enter)="focusNext($event)"
+                         class="w-full rounded border p-1.5 text-right">
+                </td>
+
+                <td class="border-r p-1">
+                  <input data-nav="otherdesc" [(ngModel)]="item.otherAmountDesc"
+                         (keydown.enter)="focusNext($event)" class="w-full rounded border p-1.5">
+                </td>
+
+                <td class="border-r p-1">
+                  <input data-nav="saleprice" type="number" min="0" step="0.01"
+                         [(ngModel)]="item.productSalePrice"
+                         (focus)="selectAll($event)" (keydown.enter)="focusNext($event)"
+                         class="w-full rounded border p-1.5 text-right">
+                </td>
+
+                <td class="border-r p-1">
+                  <input data-nav="margin" type="number" step="0.01"
+                         [(ngModel)]="item.margin"
+                         (focus)="selectAll($event)" (keydown.enter)="focusNext($event)"
+                         class="w-full rounded border p-1.5 text-right">
+                </td>
+
+                <td class="border-r p-1">
+                  <input data-nav="companyinv" [(ngModel)]="item.companyInvoice"
+                         (keydown.enter)="focusNext($event)" class="w-full rounded border p-1.5">
+                </td>
+
+                <!-- LAST FIELD: Enter saves and opens the next row -->
+                <td class="border-r p-1">
+                  <input data-nav="invdate" type="date" [(ngModel)]="item.companyInvDate"
+                         (keydown.enter)="onLastEnter($event)" class="w-full rounded border p-1.5">
+                </td>
+
+                <td class="border-r bg-blue-50 p-3 text-right font-bold text-blue-700">
+                  {{ item.purchaseTotalAmount | number:'1.2-2' }}
+                </td>
+
+                <td class="border-r bg-emerald-50 p-3 text-right font-bold text-emerald-700">
+                  {{ item.totalCostPrice | number:'1.2-2' }}
+                </td>
+
+                <td class="sticky right-0 z-10 border-l bg-blue-50 p-2">
+                  <div class="flex justify-center gap-1">
+                    <button type="button" (click)="saveEdit()" [disabled]="isSaving" title="Save row"
+                            class="h-8 w-8 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50">
+                      <i class="fa-solid fa-check"></i>
+                    </button>
+                    <button type="button" tabindex="-1" (click)="cancelEdit()" [disabled]="isSaving" title="Cancel"
+                            class="h-8 w-8 rounded bg-slate-200 text-slate-700 hover:bg-slate-300">
+                      <i class="fa-solid fa-xmark"></i>
+                    </button>
+                  </div>
+                </td>
+
+              </ng-container>
+
+              <!-- DISPLAY MODE -->
+              <ng-template #displayMode>
+                <td class="border-r p-3 text-slate-600">{{ item.category || '-' }}</td>
+                <td class="border-r p-3 text-slate-600">{{ item.subCategory || '-' }}</td>
+                <td class="border-r p-3 font-mono text-slate-500">{{ item.productCode || '-' }}</td>
+                <td class="border-r p-3 font-semibold text-slate-800">{{ item.nameENG || '-' }}</td>
+                <td class="border-r p-3 text-slate-500">{{ item.nameURD || '-' }}</td>
+                <td class="border-r p-3">{{ item.unit || '-' }}</td>
+                <td class="border-r p-3">{{ item.customerName || '-' }}</td>
+                <td class="border-r p-3 text-right">{{ item.costPrice | number:'1.2-2' }}</td>
+                <td class="border-r p-3 text-right font-semibold">{{ item.quantity }}</td>
+                <td class="border-r p-3 text-right">{{ item.loading | number:'1.2-2' }}</td>
+                <td class="border-r p-3 text-right">{{ item.unLoading | number:'1.2-2' }}</td>
+                <td class="border-r p-3 text-right">{{ item.karaya | number:'1.2-2' }}</td>
+                <td class="border-r p-3 text-right">{{ item.loadingMazdoor | number:'1.2-2' }}</td>
+                <td class="border-r p-3 text-right">{{ item.unLoadingMazdoor | number:'1.2-2' }}</td>
+                <td class="border-r p-3">{{ item.driverName || '-' }}</td>
+                <td class="border-r p-3 text-right">{{ item.otherAmount | number:'1.2-2' }}</td>
+                <td class="max-w-[145px] truncate border-r p-3">{{ item.otherAmountDesc || '-' }}</td>
+                <td class="border-r p-3 text-right">{{ item.productSalePrice | number:'1.2-2' }}</td>
+                <td class="border-r p-3 text-right">{{ item.margin | number:'1.2-2' }}</td>
+                <td class="border-r p-3">{{ item.companyInvoice || '-' }}</td>
+                <td class="border-r p-3">{{ item.companyInvDate || '-' }}</td>
+
+                <td class="border-r bg-blue-50/50 p-3 text-right font-bold text-blue-700">
+                  {{ item.purchaseTotalAmount | number:'1.2-2' }}
+                </td>
+
+                <td class="border-r bg-emerald-50/50 p-3 text-right font-bold text-emerald-700">
+                  {{ item.totalCostPrice | number:'1.2-2' }}
+                </td>
+
+                <td class="sticky right-0 z-10 border-l bg-white p-2">
+                  <div class="flex justify-center gap-1">
+                    <button type="button" (click)="toggleRow(item)"
+                            [disabled]="editingRowId !== -1 || isLoading" title="Edit row"
+                            class="h-8 w-8 rounded text-slate-500 hover:bg-blue-50 hover:text-blue-600 disabled:opacity-30">
+                      <i class="fa-solid fa-pen"></i>
+                    </button>
+                    <button type="button" (click)="promptDelete(item.sNo)"
+                            [disabled]="editingRowId !== -1 || isLoading" title="Delete row"
+                            class="h-8 w-8 rounded text-slate-500 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-30">
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </ng-template>
+            </tr>
+
+            <tr *ngIf="!isLoading && purchases.length === 0">
+              <td colspan="25" class="px-4 py-14 text-center">
+                <i class="fa-solid fa-box-open mb-3 text-3xl text-slate-300"></i>
+                <p class="text-sm font-semibold text-slate-700">No items yet</p>
+                <p class="mt-1 text-xs text-slate-500">Click “Add Item” to start.</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+
+    <!-- STEP 3: PAYMENT -->
+    <section class="rounded-xl border border-slate-200 bg-white p-4">
+      <h2 class="mb-3 text-xs font-bold uppercase tracking-wider text-slate-700">
+        <span class="mr-1 rounded-full bg-blue-600 px-2 py-0.5 text-white">3</span> Payment
+      </h2>
+
+      <div class="grid gap-4 lg:grid-cols-3">
+
+        <!-- Amounts -->
+        <div class="grid grid-cols-2 gap-3">
+          <label class="text-[11px] font-semibold text-slate-500">
+            Total Amount
+            <input [value]="getGrandTotal() | number:'1.2-2'" readonly
+                   class="mt-1 h-9 w-full rounded-lg border bg-slate-100 px-2 text-right text-sm font-bold">
+          </label>
+
+          <label class="text-[11px] font-semibold text-slate-500">
+            Net Discount
+            <input type="number" min="0" [(ngModel)]="netDiscount"
+                   class="mt-1 h-9 w-full rounded-lg border border-slate-300 px-2 text-right text-sm">
+          </label>
+
+          <label class="text-[11px] font-semibold text-slate-500">
+            Grand Amount (Payable)
+            <input [value]="getPayable() | number:'1.2-2'" readonly
+                   class="mt-1 h-9 w-full rounded-lg border bg-blue-50 px-2 text-right text-sm font-bold text-blue-700">
+          </label>
+
+          <label class="text-[11px] font-semibold text-slate-500">
+            Paid
+            <input #paidInput type="number" min="0" [(ngModel)]="paid"
+                   class="mt-1 h-9 w-full rounded-lg border border-slate-300 px-2 text-right text-sm">
+          </label>
+
+          <label class="col-span-2 text-[11px] font-semibold text-slate-500">
+            Balance (remaining)
+            <input [value]="getBalance() | number:'1.2-2'" readonly
+                   class="mt-1 h-9 w-full rounded-lg border border-rose-200 bg-rose-50 px-2 text-right text-sm font-bold text-rose-700">
+          </label>
+        </div>
+
+        <!-- Bank details -->
+        <div class="grid grid-cols-2 content-start gap-3">
+          <label class="col-span-2 text-[11px] font-semibold text-slate-500">
+            Bank Name
+            <input [(ngModel)]="bankName" class="mt-1 h-9 w-full rounded-lg border border-slate-300 px-2 text-xs">
+          </label>
+          <label class="text-[11px] font-semibold text-slate-500">
+            Branch Code
+            <input [(ngModel)]="branchCode" class="mt-1 h-9 w-full rounded-lg border border-slate-300 px-2 text-xs">
+          </label>
+          <label class="text-[11px] font-semibold text-slate-500">
+            Receipt No
+            <input [(ngModel)]="receiptNo" class="mt-1 h-9 w-full rounded-lg border border-slate-300 px-2 text-xs">
+          </label>
+          <label class="col-span-2 text-[11px] font-semibold text-slate-500">
+            Remarks
+            <textarea [(ngModel)]="remarks" rows="2"
+                      class="mt-1 w-full rounded-lg border border-slate-300 p-2 text-xs"></textarea>
+          </label>
+        </div>
+
+        <!-- Picture -->
+        <div>
+          <p class="mb-1 text-[11px] font-semibold text-slate-500">Bill / Receipt Picture</p>
+
+          <div class="flex h-32 items-center justify-center overflow-hidden rounded-lg border-2 border-dashed border-slate-300 bg-slate-50">
+            <img *ngIf="imagePreview" [src]="imagePreview" alt="Bill picture" class="h-full w-full object-contain">
+            <span *ngIf="!imagePreview" class="text-xs text-slate-400">No picture selected</span>
+          </div>
+
+          <div class="mt-2 flex gap-2">
+            <label class="cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              <i class="fa-solid fa-image mr-1"></i> Browse
+              <input type="file" accept="image/*" (change)="onImageSelected($event)" class="hidden">
+            </label>
+            <button *ngIf="imagePreview" type="button" (click)="removeImage()"
+                    class="rounded-lg px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50">
+              Remove
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="shrink-0 border-t border-slate-200 bg-white px-4 py-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-1 text-xs text-slate-500">
+        <span>Items: <strong class="text-slate-800">{{ purchases.length }}</strong></span>
+        <span>Payable: <strong class="text-base text-slate-900">Rs {{ getPayable() | number:'1.2-2' }}</strong></span>
+        <span>Balance: <strong class="text-base text-rose-600">Rs {{ getBalance() | number:'1.2-2' }}</strong></span>
+        <span *ngIf="submittedPurchases.length" class="text-[11px] text-emerald-700">
+          {{ submittedPurchases.length }} local submission(s) this session
+        </span>
+      </div>
+
+      <button type="button" (click)="submitPurchase()"
+              [disabled]="isLoading || isSaving || editingRowId !== -1"
+              class="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-6 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50">
+        <i class="fa-solid fa-check"></i> Submit Purchase
+      </button>
+    </div>
+  </footer>
+
+  <!-- DELETE CONFIRMATION -->
+  <app-confirm-modal [isOpen]="isDeleteModalOpen"
+                     title="Delete Purchase Row?"
+                     message="Are you sure you want to delete this purchase row? This action cannot be undone."
+                     confirmText="Yes, Delete"
+                     cancelText="Cancel"
+                     [isDanger]="true"
+                     (confirmed)="confirmDelete()"
+                     (cancelled)="cancelDelete()">
+  </app-confirm-modal>
+
+  <!-- POPUP -->
+  <app-popup [isOpen]="showPopup"
+             [message]="popupMessage"
+             [type]="popupType"
+             (closed)="showPopup = false">
+  </app-popup>
+
+</div>

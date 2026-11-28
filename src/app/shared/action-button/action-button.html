@@ -1,0 +1,11 @@
+<button (click)="onClick()"
+        [disabled]="disabled || loading"
+        [title]="label || type"
+        class="inline-flex items-center justify-center gap-2 rounded-lg font-bold text-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed h-9 px-3"
+        [ngClass]="colorClass">
+
+  <i *ngIf="!loading" class="fa-solid text-sm" [ngClass]="iconClass"></i>
+  <i *ngIf="loading" class="fa-solid fa-spinner fa-spin text-sm"></i>
+
+  <span *ngIf="label">{{ label }}</span>
+</button>

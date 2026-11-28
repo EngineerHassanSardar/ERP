@@ -1,0 +1,86 @@
+<div class="bg-white border border-slate-300 rounded-lg shadow-sm flex flex-col h-full overflow-auto">
+
+  <!-- HEADER -->
+  <div class="p-4 border-b border-slate-300 bg-slate-50 flex justify-between items-center">
+    <div>
+      <h2 class="text-lg font-bold text-slate-800">Total Stock Summary</h2>
+      <p class="text-xs text-slate-500">Overall financial summary of current inventory</p>
+    </div>
+
+    <div class="text-right">
+      <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Net Profit</p>
+      <p class="text-xl font-bold text-emerald-600">Rs {{ summary.netProfit | number:'1.2-2' }}</p>
+    </div>
+  </div>
+
+  <!-- SUMMARY GRID -->
+  <div class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+    <!-- CARD 1: PURCHASES -->
+    <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
+      <h3 class="text-sm font-bold text-slate-700 uppercase border-b border-slate-200 pb-2">Purchases</h3>
+      <div class="flex justify-between text-sm">
+        <span class="text-slate-500">Net Purchases Price</span>
+        <span class="font-bold text-slate-800">{{ summary.netPurchasesPrice | number:'1.2-2' }}</span>
+      </div>
+      <div class="flex justify-between text-sm">
+        <span class="text-slate-500">Mazdoor Payable</span>
+        <span class="font-bold text-slate-800">{{ summary.mazdoorPayable | number:'1.2-2' }}</span>
+      </div>
+      <div class="flex justify-between text-sm">
+        <span class="text-slate-500">Drivers Payable</span>
+        <span class="font-bold text-slate-800">{{ summary.driversPayable | number:'1.2-2' }}</span>
+      </div>
+      <div class="flex justify-between text-sm">
+        <span class="text-slate-500">Other Amounts</span>
+        <span class="font-bold text-slate-800">{{ summary.otherAmounts | number:'1.2-2' }}</span>
+      </div>
+      <div class="flex justify-between text-sm pt-2 border-t border-slate-200">
+        <span class="font-bold text-slate-700">Total Purchases</span>
+        <span class="font-bold text-blue-600">{{ summary.totalPurchases | number:'1.2-2' }}</span>
+      </div>
+    </div>
+
+    <!-- CARD 2: STOCK VALUE -->
+    <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
+      <h3 class="text-sm font-bold text-slate-700 uppercase border-b border-slate-200 pb-2">Stock Valuation</h3>
+      <div class="flex justify-between text-sm">
+        <span class="text-slate-500">Total Sale Price</span>
+        <span class="font-bold text-slate-800">{{ summary.totalSalePrice | number:'1.2-2' }}</span>
+      </div>
+      <div class="flex justify-between text-sm">
+        <span class="text-slate-500">Total Purchase Qty</span>
+        <span class="font-bold text-slate-800">{{ summary.totalPurchaseQty | number:'1.2-2' }}</span>
+      </div>
+      <div class="flex justify-between text-sm">
+        <span class="text-slate-500">Total Current Qty</span>
+        <span class="font-bold text-slate-800">{{ summary.totalCurrentQty | number:'1.2-2' }}</span>
+      </div>
+      <div class="flex justify-between text-sm pt-2 border-t border-slate-200">
+        <span class="font-bold text-slate-700">Net Profit</span>
+        <span class="font-bold text-emerald-600">{{ summary.netProfit | number:'1.2-2' }}</span>
+      </div>
+    </div>
+
+    <!-- CARD 3: BALANCES -->
+    <div class="bg-blue-50 border border-blue-200 rounded-xl p-5 shadow-sm space-y-3">
+      <h3 class="text-sm font-bold text-blue-800 uppercase border-b border-blue-200 pb-2">Balances</h3>
+      <div class="flex justify-between text-sm">
+        <span class="text-blue-600">Profit After Mazdoor</span>
+        <span class="font-bold text-blue-800">{{ summary.profitAfterMazdoor | number:'1.2-2' }}</span>
+      </div>
+      <div class="flex justify-between text-sm pt-2 border-t border-blue-200">
+        <span class="font-bold text-blue-800">Total Supplier Balance</span>
+        <span class="font-bold text-rose-600">{{ summary.totalSupplierBalance | number:'1.2-2' }}</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM ACTION BAR -->
+  <div class="mt-auto p-3 border-t border-slate-300 bg-slate-50 flex justify-end gap-2">
+    <button class="px-4 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-bold rounded hover:bg-slate-200 shadow-sm">Export To Excel</button>
+    <button class="px-4 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-bold rounded hover:bg-slate-200 shadow-sm">Print</button>
+  </div>
+
+</div>

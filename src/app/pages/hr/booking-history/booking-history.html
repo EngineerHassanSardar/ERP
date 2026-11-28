@@ -1,0 +1,63 @@
+<div class="bg-white border border-slate-300 rounded-lg shadow-sm flex flex-col h-full">
+
+  <!-- Header -->
+  <div class="p-3 border-b border-slate-200 flex flex-wrap gap-4 items-center bg-slate-50">
+    <button class="px-4 py-1.5 bg-blue-100 border border-blue-300 text-blue-800 text-xs font-bold rounded hover:bg-blue-200">Generate Excel File</button>
+    <button class="px-4 py-1.5 bg-blue-100 border border-blue-300 text-blue-800 text-xs font-bold rounded hover:bg-blue-200">Print Complete Records</button>
+    <button class="px-4 py-1.5 bg-blue-100 border border-blue-300 text-blue-800 text-xs font-bold rounded hover:bg-blue-200">Print Selected Record</button>
+
+    <div class="flex-1 flex justify-end items-center gap-2">
+      <label class="text-xs font-bold text-slate-700">Select</label>
+      <input type="text" [(ngModel)]="searchQuery" placeholder="Search..." class="h-8 w-64 border border-slate-300 rounded px-2 text-sm outline-none focus:border-blue-500">
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="flex-1 overflow-auto">
+    <table class="w-full text-left text-xs whitespace-nowrap">
+      <thead class="bg-blue-600 text-white sticky top-0 z-10">
+        <tr>
+          <th class="p-2 border-r border-blue-500 w-12 text-center">></th>
+          <th class="p-2 border-r border-blue-500">HistoryID</th>
+          <th class="p-2 border-r border-blue-500">CustomerId</th>
+          <th class="p-2 border-r border-blue-500">CustomerName</th>
+          <th class="p-2 border-r border-blue-500 text-right">TotalAdvance</th>
+          <th class="p-2 border-r border-blue-500 text-right">RemainingAdvance</th>
+          <th class="p-2 border-r border-blue-500">UpdatedOn</th>
+        </tr>
+      </thead>
+
+      <tbody class="bg-emerald-100 font-bold text-emerald-900 border-b border-emerald-300">
+        <tr>
+          <td class="p-2 text-center" colspan="3">Total {{ filteredBookings.length }}</td>
+          <td class="p-2 text-right">-</td>
+          <td class="p-2 text-right">{{ totalAdvance | number:'1.2-2' }}</td>
+          <td class="p-2 text-right">{{ totalRemaining | number:'1.2-2' }}</td>
+          <td class="p-2"></td>
+        </tr>
+      </tbody>
+
+      <tbody class="divide-y divide-slate-100">
+        <tr *ngFor="let b of filteredBookings"
+            (click)="viewSaleDetails(b)"
+            class="hover:bg-blue-50 cursor-pointer">
+          <td class="p-2 text-center text-slate-400"><i class="fa-solid fa-caret-right"></i></td>
+          <td class="p-2 text-blue-700 font-bold">{{ b.historyId }}</td>
+          <td class="p-2">{{ b.customerId }}</td>
+          <td class="p-2 font-semibold text-slate-800">{{ b.customerName }}</td>
+          <td class="p-2 text-right font-bold text-slate-800">{{ b.totalAdvance | number:'1.2-2' }}</td>
+          <td class="p-2 text-right text-slate-800">{{ b.remainingAdvance | number:'1.2-2' }}</td>
+          <td class="p-2 text-slate-600">{{ b.updatedOn }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Bottom Actions -->
+  <div class="p-3 border-t border-slate-200 bg-slate-50 flex justify-end gap-2">
+    <button class="px-6 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-bold rounded hover:bg-slate-100 shadow-sm">Sale Details</button>
+    <button class="px-6 py-2 bg-rose-50 border border-rose-300 text-rose-700 text-xs font-bold rounded hover:bg-rose-100 shadow-sm">Delete</button>
+    <button class="px-6 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-bold rounded hover:bg-slate-100 shadow-sm">Cancel</button>
+  </div>
+
+</div>

@@ -1,0 +1,240 @@
+<div class="flex h-screen w-full flex-col overflow-hidden bg-slate-100 text-slate-800">
+
+  <!-- Top bar -->
+  <header class="shrink-0 border-b border-slate-200 bg-white px-4 py-2.5">
+    <div class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-white">
+          <i class="fa-solid fa-cash-register text-sm"></i>
+        </div>
+        <h1 class="text-sm font-bold text-slate-900">POS Terminal</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button (click)="showReminders()" class="h-8 rounded-md px-3 text-xs font-semibold text-slate-600 hover:bg-slate-100">
+          <i class="fa-solid fa-bell mr-1.5"></i>Reminders
+        </button>
+        <button (click)="showBooking()" class="h-8 rounded-md px-3 text-xs font-semibold text-slate-600 hover:bg-slate-100">
+          <i class="fa-solid fa-calendar mr-1.5"></i>Booking
+        </button>
+        <span class="mx-1 h-5 w-px bg-slate-200"></span>
+        <button (click)="clearCart()" [disabled]="cart.length === 0"
+                class="h-8 rounded-md px-3 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-40 disabled:hover:bg-transparent">
+          <i class="fa-solid fa-eraser mr-1.5"></i>Clear sale
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto p-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:overflow-hidden">
+
+    <!-- LEFT: scan + cart -->
+    <div class="flex min-h-0 flex-col gap-3">
+
+      <div class="flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-barcode pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <input type="text" autofocus [(ngModel)]="barcodeSearch" (keydown.enter)="onBarcodeEnter()"
+                 placeholder="Scan barcode or type product name, then press Enter"
+                 class="h-11 w-full rounded-lg border border-slate-200 bg-slate-50 pl-10 pr-3 text-sm outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100">
+        </div>
+        <button (click)="onBarcodeEnter()"
+                class="h-11 rounded-lg bg-blue-600 px-4 text-xs font-bold text-white hover:bg-blue-700">
+          Add item
+        </button>
+        <button (click)="openMazdoori()"
+                class="h-11 rounded-lg border border-amber-300 bg-amber-50 px-4 text-xs font-bold text-amber-800 hover:bg-amber-100">
+          <i class="fa-solid fa-people-carry-box mr-1.5"></i>Mazdoori
+        </button>
+      </div>
+
+      <section class="flex min-h-[320px] flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-2.5">
+          <h2 class="text-sm font-bold text-slate-900">Current sale</h2>
+          <span class="text-xs text-slate-500">{{ cart.length }} line(s)</span>
+        </div>
+
+        <div class="min-h-0 flex-1 overflow-auto">
+          <table class="w-full min-w-[760px] border-collapse text-left text-xs">
+            <thead class="sticky top-0 z-10 bg-slate-50 text-slate-500">
+              <tr class="border-b border-slate-200">
+                <th class="w-12 px-3 py-2.5 text-center font-semibold">#</th>
+                <th class="px-3 py-2.5 font-semibold">Product</th>
+                <th class="w-20 px-3 py-2.5 text-center font-semibold">Unit</th>
+                <th class="w-24 px-3 py-2.5 text-center font-semibold">Qty</th>
+                <th class="w-28 px-3 py-2.5 text-right font-semibold">Price</th>
+                <th class="w-28 px-3 py-2.5 text-right font-semibold">Discount</th>
+                <th class="w-32 px-3 py-2.5 text-right font-semibold">Total</th>
+                <th class="w-12 px-3 py-2.5"></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr *ngFor="let item of cart; let i = index" class="group hover:bg-slate-50">
+                <td class="px-3 py-2 text-center text-slate-400">{{ item.sNo }}</td>
+                <td class="px-3 py-2">
+                  <div class="flex items-center gap-2">
+                    <span class="font-semibold text-slate-900">{{ item.productName }}</span>
+                    <span *ngIf="item.isService" class="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">Labour</span>
+                  </div>
+                  <div class="mt-0.5 font-mono text-[11px] text-slate-400">{{ item.barcode }}</div>
+                </td>
+                <td class="px-3 py-2 text-center text-slate-500">{{ item.unit }}</td>
+                <td class="px-2 py-1.5">
+                  <input type="number" min="1" [(ngModel)]="item.qty" (change)="calculateRow(item)"
+                         class="h-8 w-full rounded-md border border-transparent bg-transparent px-1 text-center text-sm font-bold outline-none group-hover:border-slate-200 focus:border-blue-500 focus:bg-white">
+                </td>
+                <td class="px-2 py-1.5">
+                  <input type="number" min="0" [(ngModel)]="item.price" (change)="calculateRow(item)"
+                         class="h-8 w-full rounded-md border border-transparent bg-transparent px-2 text-right outline-none group-hover:border-slate-200 focus:border-blue-500 focus:bg-white">
+                </td>
+                <td class="px-2 py-1.5">
+                  <input type="number" min="0" [(ngModel)]="item.discount" (change)="calculateRow(item)"
+                         class="h-8 w-full rounded-md border border-transparent bg-transparent px-2 text-right outline-none group-hover:border-slate-200 focus:border-blue-500 focus:bg-white">
+                </td>
+                <td class="px-3 py-2 text-right text-sm font-bold text-slate-900">{{ item.total | number:'1.2-2' }}</td>
+                <td class="px-2 py-2 text-center">
+                  <button (click)="removeItem(i)" aria-label="Remove item"
+                          class="h-8 w-8 rounded-md text-slate-300 hover:bg-rose-50 hover:text-rose-600">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </td>
+              </tr>
+
+              <tr *ngIf="cart.length === 0">
+                <td colspan="8" class="px-4 py-16 text-center">
+                  <i class="fa-solid fa-cart-shopping mb-3 text-3xl text-slate-300"></i>
+                  <p class="text-sm font-semibold text-slate-700">No items yet</p>
+                  <p class="mt-1 text-xs text-slate-500">Scan a barcode or type a product name to start the sale.</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT: customer + checkout -->
+    <aside class="flex min-h-0 flex-col gap-3 lg:overflow-y-auto">
+
+      <!-- Customer -->
+      <section class="shrink-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-900">Customer</h2>
+          <div class="flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+            <button (click)="customerType = 'Guest'"
+                    [ngClass]="customerType === 'Guest' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500'"
+                    class="rounded-md px-3 py-1 text-xs font-bold transition-colors">
+              Guest
+            </button>
+            <button (click)="customerType = 'Customer'"
+                    [ngClass]="customerType === 'Customer' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500'"
+                    class="rounded-md px-3 py-1 text-xs font-bold transition-colors">
+              Registered
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2.5" [ngClass]="{'pointer-events-none opacity-50': customerType === 'Guest'}">
+          <label class="block text-[11px] font-semibold text-slate-500">
+            Customer ID
+            <div class="mt-1 flex gap-1.5">
+              <input type="text" [(ngModel)]="selectedCustomerId"
+                     class="h-9 w-full rounded-lg border border-slate-300 px-2.5 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+              <button (click)="openNewCustomer()" aria-label="Register new customer"
+                      class="h-9 w-9 shrink-0 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50">
+                <i class="fa-solid fa-user-plus"></i>
+              </button>
+            </div>
+          </label>
+          <label class="block text-[11px] font-semibold text-slate-500">
+            Name
+            <input type="text" [(ngModel)]="customerName"
+                   class="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 text-xs outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100">
+          </label>
+        </div>
+
+        <div class="mt-3 flex items-center justify-between rounded-lg bg-rose-50 px-3 py-2">
+          <span class="text-xs font-semibold text-rose-700">Old balance</span>
+          <span class="text-sm font-bold text-rose-700">{{ customerBalance | number:'1.2-2' }}</span>
+        </div>
+      </section>
+
+      <!-- Checkout -->
+      <section class="flex flex-1 flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+
+        <dl class="space-y-2 text-sm">
+          <div class="flex items-center justify-between">
+            <dt class="text-slate-500">Sub total</dt>
+            <dd class="font-semibold text-slate-900">{{ subTotal | number:'1.2-2' }}</dd>
+          </div>
+          <div class="flex items-center justify-between">
+            <dt class="text-slate-500">Net discount</dt>
+            <dd>
+              <input type="number" min="0" [(ngModel)]="netDiscount" aria-label="Net discount"
+                     class="h-8 w-28 rounded-md border border-slate-300 px-2 text-right text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+            </dd>
+          </div>
+        </dl>
+
+        <!-- Grand total: the one big number on the screen -->
+        <div class="my-4 rounded-xl bg-slate-900 px-4 py-4 text-white">
+          <p class="text-xs text-slate-400">Grand total</p>
+          <p class="mt-1 text-right text-3xl font-bold tabular-nums">
+            <span class="mr-1 text-base font-semibold text-slate-400">Rs</span>{{ grandTotal | number:'1.2-2' }}
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <p class="mb-1.5 text-[11px] font-semibold text-slate-500">Payment type</p>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button (click)="paymentType = 'Cash Payment'"
+                      [ngClass]="paymentType === 'Cash Payment' ? 'border-blue-600 bg-blue-50 text-blue-700' : 'border-slate-300 text-slate-600 hover:bg-slate-50'"
+                      class="h-9 rounded-lg border text-xs font-semibold">
+                Cash
+              </button>
+              <button (click)="paymentType = 'Card / Bank'"
+                      [ngClass]="paymentType === 'Card / Bank' ? 'border-blue-600 bg-blue-50 text-blue-700' : 'border-slate-300 text-slate-600 hover:bg-slate-50'"
+                      class="h-9 rounded-lg border text-xs font-semibold">
+                Card / Bank
+              </button>
+              <button (click)="paymentType = 'Credit Sale'"
+                      [ngClass]="paymentType === 'Credit Sale' ? 'border-blue-600 bg-blue-50 text-blue-700' : 'border-slate-300 text-slate-600 hover:bg-slate-50'"
+                      class="h-9 rounded-lg border text-xs font-semibold">
+                Credit
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="mb-1.5 flex items-center justify-between">
+              <label for="paid-amount" class="text-[11px] font-semibold text-slate-500">Paid amount</label>
+              <button (click)="paid = grandTotal" [disabled]="cart.length === 0"
+                      class="text-[11px] font-semibold text-blue-600 hover:underline disabled:opacity-40">
+                Pay exact amount
+              </button>
+            </div>
+            <input id="paid-amount" type="number" min="0" [(ngModel)]="paid"
+                   class="h-11 w-full rounded-lg border border-slate-300 px-3 text-right text-lg font-bold text-emerald-600 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100">
+          </div>
+
+          <div class="flex items-center justify-between rounded-lg px-3 py-2"
+               [ngClass]="balance > 0 ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'">
+            <span class="text-xs font-semibold">{{ balance > 0 ? 'Amount due' : 'Change to return' }}</span>
+            <span class="text-base font-bold tabular-nums">{{ (balance < 0 ? -balance : balance) | number:'1.2-2' }}</span>
+          </div>
+        </div>
+
+        <button (click)="submitSale()" [disabled]="cart.length === 0"
+                class="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 lg:mt-auto">
+          <i class="fa-solid fa-print"></i> Complete sale and print
+        </button>
+      </section>
+    </aside>
+  </main>
+
+  <!-- MAZDOORI POPUP -->
+  <app-mazdoori-form [isOpen]="isMazdooriOpen"
+                     (closed)="isMazdooriOpen = false"
+                     (saved)="onMazdooriSaved($event)">
+  </app-mazdoori-form>
+</div>

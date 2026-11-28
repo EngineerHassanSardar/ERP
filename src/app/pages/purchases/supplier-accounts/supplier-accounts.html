@@ -1,0 +1,129 @@
+<div class="bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/60 p-0 w-full animate-fade-in flex flex-col h-[calc(100vh-100px)] relative overflow-hidden">
+
+  <app-loader [isLoading]="isLoading" [overlay]="true" [text]="loaderText"></app-loader>
+
+  <!-- HEADER -->
+  <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-slate-200 bg-white flex-shrink-0">
+    <div class="flex items-center gap-4">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center border border-blue-200/50">
+        <i class="fa-solid fa-users text-blue-600 text-sm"></i>
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-slate-900 tracking-tight">Supplier Accounts</h2>
+        <p class="text-[11px] text-slate-500">{{ filteredSuppliers.length }} accounts found</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEARCH BAR -->
+  <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex-shrink-0">
+    <div class="flex justify-center">
+      <div class="relative w-full max-w-2xl">
+        <i class="fa-solid fa-magnifying-glass absolute left-4 top-3 text-slate-400 text-sm"></i>
+        <input type="text" [(ngModel)]="searchTerm" placeholder="Search By Name, ID, or Company..." class="w-full border border-slate-200 bg-white rounded-xl pl-11 pr-4 py-2.5 text-sm text-center font-semibold outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+      </div>
+    </div>
+  </div>
+
+  <!-- DATA TABLE -->
+  <div class="flex-1 overflow-auto">
+    <table class="w-full text-left text-[11px] whitespace-nowrap border-collapse">
+      <thead class="sticky top-0 z-10 bg-[#1e293b] text-slate-100">
+        <tr>
+          <th class="p-2.5 border-r border-slate-700/50 w-10 text-center font-bold">></th>
+          <th class="p-2.5 border-r border-slate-700/50 font-semibold">SupplierId</th>
+          <th class="p-2.5 border-r border-slate-700/50 font-semibold">SupplierName</th>
+          <th class="p-2.5 border-r border-slate-700/50 font-semibold text-right">TotalPurchases</th>
+          <th class="p-2.5 border-r border-slate-700/50 font-semibold text-right">Paid_Amount</th>
+          <th class="p-2.5 border-r border-slate-700/50 font-semibold text-right">PaymentReceived</th>
+          <th class="p-2.5 border-r border-slate-700/50 font-semibold text-right">DiscountReceived</th>
+          <th class="p-2.5 border-r border-slate-700/50 font-semibold text-right bg-rose-900/50 text-rose-100">RemainingBalance</th>
+          <th class="p-2.5 border-r border-slate-700/50 font-semibold text-right">TotalRefund</th>
+          <th class="p-2.5 border-r border-slate-700/50 font-semibold">LastUpdated</th>
+          <th class="p-2.5 font-semibold">Company</th>
+        </tr>
+      </thead>
+
+      <tbody class="divide-y divide-slate-100 bg-white">
+        <!-- Summary Row -->
+        <tr class="bg-blue-600 text-white font-bold">
+          <td class="p-2.5 border-r border-blue-500 text-center bg-blue-700"><i class="fa-solid fa-caret-right text-white text-xs"></i></td>
+          <td class="p-2.5 border-r border-blue-500">Total {{ filteredSuppliers.length }}</td>
+          <td class="p-2.5 border-r border-blue-500"></td>
+          <td class="p-2.5 border-r border-blue-500 text-right tabular-nums">{{ totalPurchasesSum }}</td>
+          <td class="p-2.5 border-r border-blue-500 text-right tabular-nums">{{ totalPaidSum | number:'1.2-2' }}</td>
+          <td class="p-2.5 border-r border-blue-500"></td>
+          <td class="p-2.5 border-r border-blue-500"></td>
+          <td class="p-2.5 border-r border-blue-500 text-right tabular-nums">{{ totalBalanceSum | number:'1.2-2' }}</td>
+          <td class="p-2.5 border-r border-blue-500"></td>
+          <td class="p-2.5 border-r border-blue-500"></td>
+          <td class="p-2.5">Summary</td>
+        </tr>
+
+        <!-- Data Rows -->
+        <tr *ngFor="let s of filteredSuppliers" class="hover:bg-slate-50 transition-colors">
+          <td class="p-2.5 border-r border-slate-100 text-center text-slate-300">
+            <i class="fa-solid fa-caret-right text-[10px]"></i>
+          </td>
+          <td class="p-2.5 border-r border-slate-100 font-bold text-blue-600">{{ s.supplierId }}</td>
+          <td class="p-2.5 border-r border-slate-100 font-semibold" [ngClass]="s.remainingBalance > 0 ? 'text-emerald-600' : 'text-slate-800'">{{ s.name }}</td>
+          <td class="p-2.5 border-r border-slate-100 text-right tabular-nums text-slate-600">{{ s.totalPurchases }}</td>
+          <td class="p-2.5 border-r border-slate-100 text-right tabular-nums text-slate-600">{{ s.paidAmount | number:'1.2-2' }}</td>
+          <td class="p-2.5 border-r border-slate-100 text-right tabular-nums text-slate-600">{{ s.paymentReceived | number:'1.2-2' }}</td>
+          <td class="p-2.5 border-r border-slate-100 text-right tabular-nums text-slate-600">{{ s.discountReceived }}</td>
+          <td class="p-2.5 border-r border-slate-100 text-right font-bold tabular-nums" [ngClass]="s.remainingBalance < 0 ? 'text-rose-600' : 'text-slate-600'">
+            {{ s.remainingBalance | number:'1.2-2' }}
+          </td>
+          <td class="p-2.5 border-r border-slate-100 text-right tabular-nums text-slate-500">{{ s.totalRefund }}</td>
+          <td class="p-2.5 border-r border-slate-100 text-slate-500">{{ s.lastUpdated }}</td>
+          <td class="p-2.5 text-slate-600">{{ s.company }}</td>
+        </tr>
+
+        <tr *ngIf="filteredSuppliers.length === 0">
+          <td colspan="11" class="p-14 text-center">
+            <div class="flex flex-col items-center">
+              <div class="w-14 h-14 rounded-full bg-slate-50 flex items-center justify-center mb-3">
+                <i class="fa-solid fa-users text-slate-300 text-xl"></i>
+              </div>
+              <p class="text-sm font-bold text-slate-600">No suppliers found</p>
+              <p class="text-[10px] text-slate-400 mt-1">Try a different search term.</p>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- FOOTER ACTION BUTTONS -->
+  <div class="flex flex-wrap justify-center gap-2 px-6 py-3 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex-shrink-0">
+    <button class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 px-5 py-2 rounded-lg text-[11px] font-bold shadow-sm transition-all">
+      <i class="fa-solid fa-money-check-dollar text-[10px] mr-2 text-slate-400"></i> Payment Details
+    </button>
+    <button class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 px-5 py-2 rounded-lg text-[11px] font-bold shadow-sm transition-all">
+      <i class="fa-solid fa-boxes-stacked text-[10px] mr-2 text-slate-400"></i> Product Details
+    </button>
+    <button (click)="refresh()" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 px-5 py-2 rounded-lg text-[11px] font-bold shadow-sm transition-all">
+      <i class="fa-solid fa-rotate text-[10px] mr-2 text-slate-400"></i> Refresh
+    </button>
+    <button class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 px-5 py-2 rounded-lg text-[11px] font-bold shadow-sm transition-all">
+      <i class="fa-solid fa-pen-to-square text-[10px] mr-2 text-slate-400"></i> Update
+    </button>
+    <button class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg text-[11px] font-bold shadow-md transition-all">
+      <i class="fa-solid fa-wallet text-[10px] mr-2"></i> Payment
+    </button>
+    <button class="bg-white border border-rose-300 hover:bg-rose-50 text-rose-600 px-5 py-2 rounded-lg text-[11px] font-bold shadow-sm transition-all">
+      <i class="fa-solid fa-trash-can text-[10px] mr-2"></i> Delete
+    </button>
+  </div>
+
+  <app-confirm-modal [isOpen]="isDeleteModalOpen"
+                     title="Delete Supplier Account?"
+                     message="Are you sure you want to delete this supplier account? This action cannot be undone."
+                     confirmText="Yes, Delete"
+                     cancelText="Cancel"
+                     [isDanger]="true"
+                     (confirmed)="confirmDelete()"
+                     (cancelled)="cancelDelete()">
+  </app-confirm-modal>
+  <app-popup [isOpen]="showPopup" [message]="popupMessage" [type]="popupType" (closed)="showPopup = false"></app-popup>
+</div>

@@ -1,0 +1,111 @@
+<div class="flex h-screen w-full flex-col overflow-hidden bg-slate-100 p-2">
+
+  <!-- FILTER HEADER -->
+  <div class="shrink-0 rounded-xl border border-slate-300 bg-white p-3 shadow-sm mb-2">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+
+      <!-- Left: Filters -->
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex flex-col">
+          <label class="text-[10px] font-bold text-slate-600">Customer</label>
+          <select [(ngModel)]="customerFilter" (change)="refresh()" class="h-8 border border-slate-300 rounded px-2 text-xs outline-none">
+            <option value="">All Customers</option>
+            <option *ngFor="let c of customers" [value]="c">{{ c }}</option>
+          </select>
+        </div>
+        <div class="flex flex-col">
+          <label class="text-[10px] font-bold text-slate-600">Date From</label>
+          <input type="date" [(ngModel)]="dateFrom" (change)="refresh()" class="h-8 border border-slate-300 rounded px-2 text-xs outline-none">
+        </div>
+        <div class="flex flex-col">
+          <label class="text-[10px] font-bold text-slate-600">Date To</label>
+          <input type="date" [(ngModel)]="dateTo" (change)="refresh()" class="h-8 border border-slate-300 rounded px-2 text-xs outline-none">
+        </div>
+        <div class="flex flex-col">
+          <label class="text-[10px] font-bold text-slate-600">&nbsp;</label>
+          <button (click)="refresh()" class="h-8 px-4 bg-indigo-600 text-white rounded text-xs font-bold hover:bg-indigo-700">Refresh</button>
+        </div>
+        <div class="flex flex-col">
+          <label class="text-[10px] font-bold text-slate-600">&nbsp;</label>
+          <button (click)="printReport()" class="h-8 px-4 bg-white border border-slate-300 text-slate-700 rounded text-xs font-bold hover:bg-slate-200">Print</button>
+        </div>
+      </div>
+
+      <!-- Right: Search -->
+      <div class="flex items-center gap-2">
+        <label class="text-xs font-bold text-slate-700">Search</label>
+        <input type="text" [(ngModel)]="searchQuery" (input)="refresh()" placeholder="Search..." class="h-8 w-64 border border-slate-300 rounded px-2 text-xs outline-none">
+        <select [(ngModel)]="searchBy" (change)="refresh()" class="h-8 border border-slate-300 rounded px-2 text-xs outline-none bg-white">
+          <option>CustomerName</option>
+          <option>InvoiceNo</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY BAR -->
+  <div class="shrink-0 rounded-xl border border-slate-300 bg-white p-3 shadow-sm mb-2 flex justify-around text-center">
+    <div>
+      <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Total Qty</p>
+      <p class="text-base font-bold text-slate-800 tabular-nums">{{ totals.qty | number:'1.0-0' }}</p>
+    </div>
+    <div>
+      <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Total Sales</p>
+      <p class="text-base font-bold text-slate-800 tabular-nums">Rs {{ totals.amount | number:'1.0-0' }}</p>
+    </div>
+    <div>
+      <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Total Profit</p>
+      <p class="text-base font-bold text-emerald-600 tabular-nums">Rs {{ totals.profit | number:'1.0-0' }}</p>
+    </div>
+  </div>
+
+  <!-- DATA TABLE -->
+  <div class="flex-1 overflow-auto rounded-xl border border-slate-300 bg-white">
+    <table class="w-full text-left text-xs whitespace-nowrap">
+      <thead class="bg-blue-600 text-white sticky top-0 z-10">
+        <tr>
+          <th class="p-2 border-r border-blue-500 w-8"></th>
+          <th class="p-2 border-r border-blue-500">Invoice No</th>
+          <th class="p-2 border-r border-blue-500">Date</th>
+          <th class="p-2 border-r border-blue-500">Customer</th>
+          <th class="p-2 border-r border-blue-500">Category</th>
+          <th class="p-2 border-r border-blue-500">Item</th>
+          <th class="p-2 border-r border-blue-500 text-right">Qty</th>
+          <th class="p-2 border-r border-blue-500 text-right">Rate</th>
+          <th class="p-2 border-r border-blue-500 text-right">Amount</th>
+          <th class="p-2 border-r border-blue-500 text-right">Profit</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <tr *ngFor="let s of filteredSales" class="hover:bg-blue-50 cursor-pointer">
+          <td class="p-2 text-center text-slate-400"><i class="fa-solid fa-caret-right"></i></td>
+          <td class="p-2 text-blue-700 font-bold">{{ s.invoiceNo }}</td>
+          <td class="p-2 text-slate-600">{{ s.date }}</td>
+          <td class="p-2 font-semibold">{{ s.customer }}</td>
+          <td class="p-2 text-slate-600">{{ s.category }}</td>
+          <td class="p-2">{{ s.item }}</td>
+          <td class="p-2 text-right font-bold">{{ s.qty }}</td>
+          <td class="p-2 text-right">{{ s.rate | number:'1.2-2' }}</td>
+          <td class="p-2 text-right font-bold text-blue-700">{{ s.amount | number:'1.2-2' }}</td>
+          <td class="p-2 text-right text-emerald-600 font-bold">{{ s.profit | number:'1.2-2' }}</td>
+        </tr>
+        <tr *ngIf="filteredSales.length === 0">
+          <td colspan="10" class="p-8 text-center text-slate-400">No sales found for the selected filters.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- BOTTOM ACTION BAR -->
+  <div class="shrink-0 mt-2 rounded-xl border border-slate-300 bg-slate-50 p-2 flex justify-between items-center shadow-sm">
+    <div class="flex gap-2">
+      <button class="px-4 py-2 bg-blue-100 border border-blue-300 text-blue-800 text-xs font-bold rounded hover:bg-blue-200">All Records</button>
+      <button class="px-4 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-bold rounded hover:bg-slate-200 shadow-sm">Export To Excel</button>
+    </div>
+    <div class="flex gap-2">
+      <button class="px-6 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-bold rounded hover:bg-slate-200 shadow-sm">Invoice Details</button>
+      <button class="px-6 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-bold rounded hover:bg-slate-200 shadow-sm">Update</button>
+      <button class="px-6 py-2 bg-rose-50 border border-rose-300 text-rose-700 text-xs font-bold rounded hover:bg-rose-100 shadow-sm">Delete</button>
+    </div>
+  </div>
+</div>

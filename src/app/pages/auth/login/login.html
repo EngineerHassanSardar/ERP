@@ -1,0 +1,108 @@
+<div class="login min-h-screen w-full flex">
+  <aside class="brand-panel hidden lg:flex lg:w-[46%] flex-col justify-between p-14">
+    <div class="flex items-center gap-3">
+      <div class="logo-mark" aria-hidden="true">N</div>
+      <span class="text-base font-semibold tracking-tight">Nexus ERP</span>
+    </div>
+
+    <div class="max-w-md">
+      <h1 class="brand-title">Know what's in stock, what's on order, and what it earns.</h1>
+      <p class="brand-lead">Inventory, purchasing, and reporting in one workspace your whole team works from.</p>
+
+      <div class="ledger" aria-hidden="true">
+        <div class="ledger-head">
+          <span>Stock overview</span>
+          <span>Updated just now</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Item</th><th class="num">On hand</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Steel bracket 40 mm</td><td class="num">1,240</td><td><span class="dot dot-ok"></span>In stock</td></tr>
+            <tr><td>Packing tape, clear</td><td class="num">86</td><td><span class="dot dot-low"></span>Low</td></tr>
+            <tr><td>Pallet wrap 500 mm</td><td class="num">312</td><td><span class="dot dot-order"></span>On order</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="text-xs brand-foot">© 2026 Nexus ERP. All rights reserved.</p>
+  </aside>
+
+  <main class="w-full lg:w-[54%] flex items-center justify-center p-6 lg:p-12">
+    <div class="w-full max-w-[400px]">
+      <div class="lg:hidden flex items-center gap-3 mb-10">
+        <div class="logo-mark" aria-hidden="true">N</div>
+        <span class="text-base font-semibold tracking-tight">Nexus ERP</span>
+      </div>
+
+      <header class="mb-8">
+        <h2 class="form-title">Sign in to Nexus ERP</h2>
+        <p class="form-sub">Use your work email to open your workspace.</p>
+      </header>
+
+      <form #loginForm="ngForm" (ngSubmit)="onSubmit()" novalidate class="space-y-5">
+        <div>
+          <label for="email" class="label">Work email</label>
+          <div class="relative">
+            <i class="fa-solid fa-envelope field-icon" aria-hidden="true"></i>
+            <input id="email" name="email" type="email" inputmode="email"
+                   [(ngModel)]="email" (blur)="touched.email = true"
+                   placeholder="you@company.com" autocomplete="username" autofocus
+                   [attr.aria-invalid]="emailError ? 'true' : null"
+                   [attr.aria-describedby]="emailError ? 'email-error' : null"
+                   class="input pl-10 pr-3" [class.input-error]="emailError">
+          </div>
+          <p *ngIf="emailError" id="email-error" class="field-error">{{ emailError }}</p>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="password" class="label !mb-0">Password</label>
+            <button type="button" class="link-btn">Forgot password?</button>
+          </div>
+          <div class="relative">
+            <i class="fa-solid fa-lock field-icon" aria-hidden="true"></i>
+            <input id="password" name="password"
+                   [type]="showPassword ? 'text' : 'password'"
+                   [(ngModel)]="password" (blur)="touched.password = true; capsLockOn = false"
+                   (keyup)="checkCapsLock($event)" (keydown)="checkCapsLock($event)"
+                   placeholder="Enter your password" autocomplete="current-password"
+                   [attr.aria-invalid]="passwordError ? 'true' : null"
+                   [attr.aria-describedby]="passwordError ? 'password-error' : (capsLockOn ? 'caps-note' : null)"
+                   class="input pl-10 pr-11" [class.input-error]="passwordError">
+            <button type="button" (click)="togglePassword()"
+                    [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+                    [attr.aria-pressed]="showPassword" class="reveal-btn">
+              <i class="fa-solid" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'" aria-hidden="true"></i>
+            </button>
+          </div>
+          <p *ngIf="passwordError" id="password-error" class="field-error">{{ passwordError }}</p>
+          <p *ngIf="capsLockOn && !passwordError" id="caps-note" class="caps-note">
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Caps Lock is on.
+          </p>
+        </div>
+
+        <div class="flex items-center">
+          <input id="remember" name="rememberMe" type="checkbox" [(ngModel)]="rememberMe" class="check">
+          <label for="remember" class="ml-2.5 text-sm check-label">Keep me signed in for 30 days</label>
+        </div>
+
+        <div *ngIf="errorMessage" role="alert" class="alert shake-error">
+          <i class="fa-solid fa-circle-exclamation mt-0.5" aria-hidden="true"></i>
+          <span>{{ errorMessage }}</span>
+        </div>
+
+        <button type="submit" [disabled]="isLoading" [attr.aria-busy]="isLoading" class="btn-primary">
+          <i *ngIf="isLoading" class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+          <span>{{ isLoading ? 'Signing in…' : 'Sign in' }}</span>
+        </button>
+      </form>
+
+      <p class="help-note">
+        Can't sign in? Ask your workspace admin to reset your access.
+      </p>
+    </div>
+  </main>
+</div>
