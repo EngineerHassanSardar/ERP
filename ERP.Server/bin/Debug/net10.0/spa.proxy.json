@@ -1,0 +1,10 @@
+{
+"SpaProxyServer": {
+"ServerUrl": "https://localhost:57632",
+"RedirectUrl": "",
+"LaunchCommand": "npm start",
+"WorkingDirectory": "E:\\ERP\\ERP.Server\\..\\erp.client",
+"MaxTimeoutInSeconds": "120",
+"KeepRunning": "false"
+}
+}

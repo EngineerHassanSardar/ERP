@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="erp.client/erp.client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="ERP.Server/ERP.Server.csproj" />
+</Solution>
