@@ -1,0 +1,65 @@
+<div class="bg-white border border-slate-300 rounded-lg shadow-sm flex flex-col h-full min-h-0 w-full">
+
+  <!-- Header -->
+  <div class="p-3 border-b border-slate-200 flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:items-center bg-slate-50 shrink-0">
+    <div class="flex flex-wrap gap-2">
+      <button class="px-3 py-1.5 bg-blue-100 border border-blue-300 text-blue-800 text-xs font-bold rounded hover:bg-blue-200 whitespace-nowrap">Generate Excel File</button>
+      <button class="px-3 py-1.5 bg-blue-100 border border-blue-300 text-blue-800 text-xs font-bold rounded hover:bg-blue-200 whitespace-nowrap">Print Complete Records</button>
+      <button class="px-3 py-1.5 bg-blue-100 border border-blue-300 text-blue-800 text-xs font-bold rounded hover:bg-blue-200 whitespace-nowrap">Print Selected Record</button>
+    </div>
+
+    <div class="flex-1 flex sm:justify-end items-center gap-2">
+      <label class="text-xs font-bold text-slate-700 whitespace-nowrap">Select</label>
+      <input type="text" [(ngModel)]="searchQuery" placeholder="Search..."
+             class="h-9 sm:h-8 w-full sm:w-64 border border-slate-300 rounded px-2 text-sm outline-none bg-white focus:border-blue-500">
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="flex-1 min-h-0 overflow-auto custom-scrollbar">
+    <table class="w-full min-w-[1100px] text-left text-xs whitespace-nowrap">
+      <thead class="bg-blue-600 text-white sticky top-0 z-10">
+        <tr>
+          <th class="p-2 border-r border-blue-500 w-8"></th>
+          <th class="p-2 border-r border-blue-500">ID</th>
+          <th class="p-2 border-r border-blue-500">CustomerID</th>
+          <th class="p-2 border-r border-blue-500">CustomerName</th>
+          <th class="p-2 border-r border-blue-500">CustomerLocat</th>
+          <th class="p-2 border-r border-blue-500 text-right">Sale</th>
+          <th class="p-2 border-r border-blue-500 text-right">Received</th>
+          <th class="p-2 border-r border-blue-500 text-right">Paid</th>
+          <th class="p-2 border-r border-blue-500 text-right">Discount</th>
+          <th class="p-2 border-r border-blue-500 text-right">RemainingBala</th>
+          <th class="p-2 border-r border-blue-500">Remarks</th>
+          <th class="p-2 border-r border-blue-500">Date</th>
+          <th class="p-2 border-r border-blue-500 text-right">SaleID</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <tr *ngFor="let d of filteredDetails" class="hover:bg-blue-50 cursor-pointer">
+          <td class="p-2 text-center text-slate-400"><i class="fa-solid fa-caret-right"></i></td>
+          <td class="p-2 text-blue-700 font-bold">{{ d.id }}</td>
+          <td class="p-2">{{ d.customerId }}</td>
+          <td class="p-2 font-semibold text-slate-800">{{ d.customerName }}</td>
+          <td class="p-2 text-slate-600">{{ d.location || '-' }}</td>
+          <td class="p-2 text-right">{{ d.sale | number:'1.2-2' }}</td>
+          <td class="p-2 text-right">{{ d.received | number:'1.2-2' }}</td>
+          <td class="p-2 text-right">{{ d.paid | number:'1.2-2' }}</td>
+          <td class="p-2 text-right">{{ d.discount | number:'1.2-2' }}</td>
+          <td class="p-2 text-right font-bold" [ngClass]="d.remainingBalance < 0 ? 'text-rose-600' : 'text-slate-800'">{{ d.remainingBalance | number:'1.2-2' }}</td>
+          <td class="p-2 text-slate-600">{{ d.remarks || '-' }}</td>
+          <td class="p-2 text-slate-600">{{ d.date }}</td>
+          <td class="p-2 text-right">{{ d.saleId }}</td>
+        </tr>
+        <tr *ngIf="filteredDetails.length === 0">
+          <td colspan="13" class="p-8 text-center text-slate-400">No records found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Bottom Actions -->
+  <div class="p-3 border-t border-slate-200 bg-slate-50 flex justify-center gap-2 shrink-0">
+    <button class="w-full sm:w-auto px-6 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-bold rounded hover:bg-slate-100 shadow-sm">Cancel</button>
+  </div>
+</div>

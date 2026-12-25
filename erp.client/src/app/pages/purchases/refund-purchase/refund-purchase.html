@@ -1,0 +1,524 @@
+
+<div class="w-full h-[calc(100vh-100px)] flex flex-col bg-slate-50 rounded-2xl border border-slate-200 shadow-sm overflow-hidden relative">
+
+  <app-loader [isLoading]="isLoading" [overlay]="true" [text]="loaderText"></app-loader>
+
+  <!-- HEADER -->
+  <div class="bg-white px-6 py-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-4 shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center">
+        <i class="fa-solid fa-arrow-rotate-left text-rose-600 text-lg"></i>
+      </div>
+
+      <div>
+        <h2 class="text-lg font-bold text-slate-800 tracking-tight">Purchase Refund</h2>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Manage supplier purchase returns and refunds
+        </p>
+      </div>
+
+      <span class="ml-2 px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-[10px] font-bold border border-rose-100">
+        {{ cartItems.length }} Items
+      </span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button (click)="cartItems = []; calculateTotals()"
+              class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition">
+        <i class="fa-solid fa-trash-can mr-1.5"></i> Clear Bill
+      </button>
+
+      <button class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition shadow-sm">
+        <i class="fa-solid fa-clock-rotate-left mr-1.5"></i> Pending Bills
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="flex-1 overflow-y-auto p-5 space-y-5">
+
+    <!-- SUPPLIER INFORMATION -->
+    <section class="bg-[#14243d] rounded-xl overflow-hidden shadow-sm">
+
+      <div class="px-5 py-3 flex justify-between items-center border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-building-user text-blue-300 text-sm"></i>
+          <h3 class="text-xs font-bold text-white tracking-wide">SUPPLIER INFORMATION</h3>
+        </div>
+
+        <span class="text-[10px] font-bold text-rose-200 bg-rose-500/15 border border-rose-400/20 px-3 py-1.5 rounded-lg">
+          <i class="fa-solid fa-wallet mr-1"></i>
+          Balance: {{ supplier.balance | number:'1.2-2' }}
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 p-5">
+
+        <div>
+          <label class="field-dark-label">Supplier ID</label>
+          <select [(ngModel)]="selectedSupplierId" (change)="onSupplierChange()"
+                  class="field-dark w-full">
+            <option [ngValue]="null">Select Supplier</option>
+            <option *ngFor="let s of suppliers" [ngValue]="s.id">
+              {{ s.id }} - {{ s.name }}
+            </option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-dark-label">Supplier Name</label>
+          <input [(ngModel)]="supplier.name" readonly placeholder="Supplier name" class="field-dark w-full">
+        </div>
+
+        <div>
+          <label class="field-dark-label">Phone Number</label>
+          <input [(ngModel)]="supplier.phone" readonly placeholder="Phone number" class="field-dark w-full">
+        </div>
+
+        <div>
+          <label class="field-dark-label">Company</label>
+          <input [(ngModel)]="supplier.company" readonly placeholder="Company" class="field-dark w-full">
+        </div>
+
+        <div>
+          <label class="field-dark-label">Location</label>
+          <input [(ngModel)]="supplier.location" readonly placeholder="Location" class="field-dark w-full">
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PRODUCT ENTRY -->
+    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+
+      <div class="px-5 py-4 border-b border-slate-100 flex justify-between items-center">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center">
+            <i class="fa-solid fa-box-open text-blue-600 text-sm"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Product Information</h3>
+            <p class="text-[10px] text-slate-400">Enter the product details for refund</p>
+          </div>
+        </div>
+
+        <span class="text-[10px] text-slate-400 font-medium">PRODUCT ENTRY</span>
+      </div>
+
+      <div class="p-5 space-y-5">
+
+        <!-- ROW 1 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+          <div>
+            <label class="field-label">Category</label>
+            <select [(ngModel)]="form.category" class="field-input">
+              <option>General</option>
+              <option>Cement</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label">Sub Category</label>
+            <input [(ngModel)]="form.subCategory" placeholder="Enter sub category" class="field-input">
+          </div>
+
+          <div>
+            <label class="field-label">Product Code</label>
+            <input [(ngModel)]="form.productCode" placeholder="Product code" class="field-input">
+          </div>
+
+          <div>
+            <label class="field-label">Product Name (English)</label>
+            <input [(ngModel)]="form.nameENG" placeholder="Enter product name" class="field-input">
+          </div>
+
+        </div>
+
+        <!-- ROW 2 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+          <div>
+            <label class="field-label">Product Name (Urdu)</label>
+            <input [(ngModel)]="form.nameURD" placeholder="اردو نام" class="field-input">
+          </div>
+
+          <div>
+            <label class="field-label">Customer Name</label>
+            <input [(ngModel)]="form.customerName" placeholder="Customer name" class="field-input">
+          </div>
+
+          <div>
+            <label class="field-label">Cost Price</label>
+            <input type="number" [(ngModel)]="form.costPrice" (input)="calculateTotals()" class="field-input text-right">
+          </div>
+
+          <div>
+            <label class="field-label">Quantity</label>
+            <input type="number" [(ngModel)]="form.quantity" (input)="calculateTotals()" class="field-input text-right">
+          </div>
+
+        </div>
+
+        <!-- CHARGES -->
+        <div>
+          <div class="flex items-center gap-2 mb-3">
+            <i class="fa-solid fa-truck-fast text-slate-400 text-xs"></i>
+            <h4 class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Transportation & Additional Charges</h4>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+            <div>
+              <label class="field-label">Loading</label>
+              <input type="number" [(ngModel)]="form.loading" (input)="calculateTotals()" class="field-input text-right">
+            </div>
+
+            <div>
+              <label class="field-label">Unloading</label>
+              <input type="number" [(ngModel)]="form.unLoading" (input)="calculateTotals()" class="field-input text-right">
+            </div>
+
+            <div>
+              <label class="field-label">Karaya</label>
+              <input type="number" [(ngModel)]="form.karaya" (input)="calculateTotals()" class="field-input text-right">
+            </div>
+
+            <div>
+              <label class="field-label">Loading Mazdoor</label>
+              <input type="number" [(ngModel)]="form.loadingMazdoor" (input)="calculateTotals()" class="field-input text-right">
+            </div>
+
+            <div>
+              <label class="field-label">Unloading Mazdoor</label>
+              <input type="number" [(ngModel)]="form.unLoadingMazdoor" (input)="calculateTotals()" class="field-input text-right">
+            </div>
+
+            <div>
+              <label class="field-label">Driver Name</label>
+              <input [(ngModel)]="form.driverName" placeholder="Driver name" class="field-input">
+            </div>
+
+            <div>
+              <label class="field-label">Other Amount</label>
+              <input type="number" [(ngModel)]="form.otherAmount" (input)="calculateTotals()" class="field-input text-right">
+            </div>
+
+            <div>
+              <label class="field-label">Sale Price</label>
+              <input type="number" [(ngModel)]="form.productSalePrice" class="field-input text-right">
+            </div>
+
+          </div>
+        </div>
+
+        <!-- INVOICE DETAILS -->
+        <div class="pt-4 border-t border-slate-100">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+            <div>
+              <label class="field-label">Other Amount Description</label>
+              <input [(ngModel)]="form.otherAmountDesc" placeholder="Description" class="field-input">
+            </div>
+
+            <div>
+              <label class="field-label">Margin</label>
+              <input type="number" [(ngModel)]="form.margin" class="field-input text-right">
+            </div>
+
+            <div>
+              <label class="field-label">Company Invoice No.</label>
+              <input [(ngModel)]="form.companyInvoice" placeholder="Invoice number" class="field-input">
+            </div>
+
+            <div>
+              <label class="field-label">Invoice Date</label>
+              <input type="date" [(ngModel)]="form.companyInvDate" class="field-input">
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ADD BUTTON -->
+        <div class="flex flex-wrap justify-between items-center gap-4 bg-slate-50 border border-slate-100 rounded-xl p-4">
+
+          <div>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Current Product Total</p>
+            <h3 class="text-xl font-bold text-slate-800 mt-1">
+              Rs {{ ((form.costPrice || 0) * (form.quantity || 0) + (form.loading || 0) + (form.unLoading || 0) + (form.karaya || 0) + (form.loadingMazdoor || 0) + (form.unLoadingMazdoor || 0) + (form.otherAmount || 0)) | number:'1.2-2' }}
+            </h3>
+          </div>
+
+          <button (click)="addToCart()"
+                  class="px-6 py-3 rounded-lg bg-[#14243d] hover:bg-blue-900 text-white text-xs font-bold shadow-md transition flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i>
+            Add to Refund List
+          </button>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- REFUND ITEMS -->
+    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+
+      <div class="px-5 py-4 flex justify-between items-center border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center">
+            <i class="fa-solid fa-list text-rose-600 text-sm"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Refund Items</h3>
+            <p class="text-[10px] text-slate-400">Products added to the refund transaction</p>
+          </div>
+        </div>
+
+        <span class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-100 text-[10px] font-bold">
+          {{ cartItems.length }} Products
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs whitespace-nowrap">
+
+          <thead class="bg-slate-50 text-slate-500">
+            <tr>
+              <th class="px-5 py-3 font-bold">#</th>
+              <th class="px-5 py-3 font-bold">Product Code</th>
+              <th class="px-5 py-3 font-bold">Product Name</th>
+              <th class="px-5 py-3 font-bold text-right">Price</th>
+              <th class="px-5 py-3 font-bold text-right">Quantity</th>
+              <th class="px-5 py-3 font-bold text-right">Total</th>
+              <th class="px-5 py-3 font-bold text-center">Action</th>
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-slate-100">
+
+            <tr *ngFor="let item of cartItems; let i = index" class="hover:bg-slate-50 transition">
+              <td class="px-5 py-3 text-slate-400">{{ i + 1 }}</td>
+              <td class="px-5 py-3 font-mono text-slate-500">{{ item.productCode || '-' }}</td>
+              <td class="px-5 py-3 font-semibold text-slate-700">{{ item.nameENG }}</td>
+              <td class="px-5 py-3 text-right text-slate-600">{{ item.costPrice | number:'1.2-2' }}</td>
+              <td class="px-5 py-3 text-right font-semibold text-slate-700">{{ item.quantity }}</td>
+              <td class="px-5 py-3 text-right font-bold text-rose-600">{{ item.total | number:'1.2-2' }}</td>
+              <td class="px-5 py-3 text-center">
+                <button (click)="removeItem(i)" title="Remove item"
+                        class="w-8 h-8 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </td>
+            </tr>
+
+            <tr *ngIf="cartItems.length === 0">
+              <td colspan="7" class="py-12 text-center">
+                <div class="w-12 h-12 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center mx-auto mb-3">
+                  <i class="fa-solid fa-box-open text-slate-300 text-lg"></i>
+                </div>
+                <p class="text-sm font-semibold text-slate-600">No refund items yet</p>
+                <p class="text-xs text-slate-400 mt-1">Add products using the form above.</p>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PAYMENT AND SUMMARY -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+      <!-- PAYMENT DETAILS -->
+      <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center">
+            <i class="fa-solid fa-building-columns text-blue-600 text-sm"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Payment Details</h3>
+            <p class="text-[10px] text-slate-400">Bank and receipt information</p>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+
+          <div>
+            <label class="field-label">Bank Name</label>
+            <input [(ngModel)]="payment.bankName" placeholder="Enter bank name" class="field-input">
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="field-label">Branch Code</label>
+              <input [(ngModel)]="payment.branchCode" placeholder="Branch code" class="field-input">
+            </div>
+
+            <div>
+              <label class="field-label">Receipt No.</label>
+              <input [(ngModel)]="payment.receiptNo" placeholder="Receipt no." class="field-input">
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label">Remarks</label>
+            <input [(ngModel)]="payment.remarks" placeholder="Additional remarks" class="field-input">
+          </div>
+
+        </div>
+      </section>
+
+      <!-- FINANCIAL SUMMARY -->
+      <section class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+
+        <div class="flex items-center gap-2 mb-5">
+          <div class="w-8 h-8 bg-rose-50 rounded-lg flex items-center justify-center">
+            <i class="fa-solid fa-calculator text-rose-600 text-sm"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Refund Summary</h3>
+            <p class="text-[10px] text-slate-400">Review the refund transaction totals</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3 mb-5">
+
+          <div>
+            <label class="field-label">Total Amount</label>
+            <input [value]="totals.totalAmount | number:'1.2-2'" readonly class="summary-input">
+          </div>
+
+          <div>
+            <label class="field-label">Discount</label>
+            <input type="number" [(ngModel)]="totals.netDiscount" (input)="calculateTotals()" class="summary-input">
+          </div>
+
+          <div>
+            <label class="field-label">Grand Total</label>
+            <input [value]="totals.grandTotal | number:'1.2-2'" readonly
+                   class="summary-input bg-rose-50 border-rose-200 text-rose-700">
+          </div>
+
+          <div>
+            <label class="field-label">Received</label>
+            <input type="number" [(ngModel)]="totals.received" (input)="calculateTotals()" class="summary-input">
+          </div>
+
+          <div>
+            <label class="field-label">Balance</label>
+            <input [value]="totals.balance | number:'1.2-2'" readonly class="summary-input">
+          </div>
+
+        </div>
+
+        <div class="flex flex-wrap justify-between items-center gap-4 pt-4 border-t border-slate-100">
+
+          <div>
+            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Net Refund Amount</p>
+            <h2 class="text-2xl font-extrabold text-rose-600 mt-1">
+              Rs {{ totals.grandTotal | number:'1.2-2' }}
+            </h2>
+          </div>
+
+          <button (click)="submitRefund()" [disabled]="isLoading || cartItems.length === 0"
+                  class="px-7 py-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold shadow-lg shadow-rose-600/20 transition flex items-center gap-2">
+            <i class="fa-solid fa-arrow-rotate-left"></i>
+            Process Refund
+          </button>
+
+        </div>
+
+      </section>
+    </div>
+
+  </div>
+
+  <app-popup [isOpen]="showPopup" [message]="popupMessage"
+             [type]="popupType" (closed)="showPopup = false">
+  </app-popup>
+
+</div>
+
+<style>
+  .field-label {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    color: #64748b;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+
+  .field-input {
+    width: 100%;
+    height: 39px;
+    padding: 0 11px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+    color: #334155;
+    font-size: 12px;
+    outline: none;
+    transition: all .2s ease;
+  }
+
+    .field-input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,.09);
+    }
+
+    .field-input::placeholder {
+      color: #94a3b8;
+    }
+
+  .field-dark-label {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    color: #94a3b8;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+
+  .field-dark {
+    height: 39px;
+    padding: 0 10px;
+    border-radius: 8px;
+    background: #1e3452;
+    border: 1px solid #344965;
+    color: white;
+    font-size: 12px;
+    outline: none;
+  }
+
+    .field-dark:focus {
+      border-color: #60a5fa;
+    }
+
+    .field-dark option {
+      background: #1e3452;
+      color: white;
+    }
+
+  .summary-input {
+    width: 100%;
+    height: 40px;
+    padding: 0 9px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: right;
+    outline: none;
+  }
+
+    .summary-input:focus {
+      border-color: #3b82f6;
+      background: white;
+    }
+</style>

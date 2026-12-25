@@ -1,0 +1,1304 @@
+
+
+========== E:\ERP\erp.client\src\index.html ==========
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ErpClient</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>
+
+
+========== E:\ERP\erp.client\src\main.ts ==========
+
+import { bootstrapApplication } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { AppComponent } from './app/app';
+import { routes } from './app/app.routes'; // <-- IMPORTANT
+
+bootstrapApplication(AppComponent, {
+  providers: [
+    provideRouter(routes), // <-- IMPORTANT
+    provideHttpClient()
+  ]
+}).catch((err: any) => console.error(err));
+
+
+========== E:\ERP\erp.client\src\styles.css ==========
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #f8fafc;
+}
+
+
+========== E:\ERP\erp.client\src\app\app.css ==========
+
+:host {
+    max-width: 1280px;
+    padding: 2rem;
+    text-align: center;
+}
+
+th, td {
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+table {
+    margin: 0 auto;
+}
+
+
+========== E:\ERP\erp.client\src\app\app.html ==========
+
+<div class="flex h-screen overflow-hidden bg-[#F7F9FC] text-slate-800 antialiased font-sans">
+
+  <!-- SIDEBAR -->
+  <aside class="w-[260px] bg-[#0B1120] text-slate-400 flex flex-col shadow-2xl z-20 flex-shrink-0 border-r border-slate-800/50 relative">
+    <div class="h-[80px] flex items-center px-6 text-white text-lg font-bold tracking-wide border-b border-slate-800/50">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center mr-3 shadow-lg shadow-blue-500/30 font-bold text-xl">N</div>
+      Nexus ERP
+    </div>
+
+    <nav class="flex-1 py-6 px-4 space-y-1 overflow-y-auto custom-scrollbar">
+      <p class="px-2 text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-3">Main Menu</p>
+
+      <a routerLink="/dashboard" routerLinkActive="bg-slate-800/80 text-white shadow-sm" class="w-full flex items-center px-4 py-3 text-sm font-medium hover:bg-slate-800/50 hover:text-white transition-all rounded-lg text-left group cursor-pointer">
+        <i class="fa-solid fa-chart-pie w-6 text-center mr-2 text-slate-500 group-hover:text-blue-400 transition-colors"></i> Dashboard
+      </a>
+
+      <p class="px-2 text-[11px] font-bold text-slate-500 uppercase tracking-widest mt-8 mb-3">Modules</p>
+
+      <!-- INVENTORY DROPDOWN -->
+      <div>
+        <button (click)="toggleInventory()" class="w-full flex items-center justify-between px-4 py-3 text-sm font-medium hover:bg-slate-800/50 hover:text-white transition-all rounded-lg text-left group">
+          <div class="flex items-center">
+            <i class="fa-solid fa-box w-6 text-center mr-2 text-slate-500 group-hover:text-blue-400 transition-colors"></i> Inventory
+          </div>
+          <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200" [ngClass]="{'rotate-180': isInventoryOpen}"></i>
+        </button>
+
+        <div *ngIf="isInventoryOpen" class="pl-12 pr-4 py-2 space-y-1 mt-1">
+          <a routerLink="/inventory/add-item" routerLinkActive="text-blue-400 font-bold bg-slate-800/30" class="block py-2 px-3 rounded text-sm text-slate-400 hover:text-white transition-colors cursor-pointer">Add Items</a>
+          <a routerLink="/inventory/total-items" routerLinkActive="text-blue-400 font-bold bg-slate-800/30" class="block py-2 px-3 rounded text-sm text-slate-400 hover:text-white transition-colors cursor-pointer">Total Items</a>
+          <a routerLink="/inventory/brands" routerLinkActive="text-blue-400 font-bold bg-slate-800/30" class="block py-2 px-3 rounded text-sm text-slate-400 hover:text-white transition-colors cursor-pointer">Brands</a>
+          <a routerLink="/inventory/sub-brands" routerLinkActive="text-blue-400 font-bold bg-slate-800/30" class="block py-2 px-3 rounded text-sm text-slate-400 hover:text-white transition-colors cursor-pointer">Sub Brands</a>
+        </div>
+      </div>
+
+      <!-- PURCHASES -->
+      <a routerLink="/purchases" routerLinkActive="bg-slate-800/80 text-white shadow-sm" class="w-full flex items-center px-4 py-3 text-sm font-medium hover:bg-slate-800/50 hover:text-white transition-all rounded-lg text-left group cursor-pointer">
+        <i class="fa-solid fa-cart-flatbed w-6 text-center mr-2 text-slate-500 group-hover:text-blue-400 transition-colors"></i> Purchases
+      </a>
+
+      <!-- ESTIMATORS -->
+      <a routerLink="/estimators" routerLinkActive="bg-slate-800/80 text-white shadow-sm" class="w-full flex items-center px-4 py-3 text-sm font-medium hover:bg-slate-800/50 hover:text-white transition-all rounded-lg text-left group cursor-pointer">
+        <i class="fa-solid fa-calculator w-6 text-center mr-2 text-slate-500 group-hover:text-blue-400 transition-colors"></i> Estimators
+      </a>
+    </nav>
+
+    <div class="p-4 border-t border-slate-800/50 bg-[#0B1120]">
+      <div class="flex items-center cursor-pointer hover:bg-slate-800/50 p-2 rounded-xl transition-colors border border-transparent hover:border-slate-700">
+        <img src="https://ui-avatars.com/api/?name=Admin&background=1e293b&color=fff" class="w-9 h-9 rounded-full mr-3 border-2 border-slate-700">
+        <div class="text-left">
+          <p class="text-sm font-semibold text-white">Admin User</p>
+          <p class="text-xs text-slate-500">Super Admin</p>
+        </div>
+        <i class="fa-solid fa-ellipsis-vertical ml-auto text-slate-600"></i>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="flex-1 flex flex-col h-full overflow-hidden">
+
+    <!-- HEADER -->
+    <header class="h-[80px] bg-white border-b border-slate-200 flex items-center justify-between px-8 z-10 flex-shrink-0">
+      <div>
+        <h1 class="text-[22px] font-bold text-slate-900 tracking-tight">Nexus ERP</h1>
+        <p class="text-xs text-slate-500 font-medium mt-0.5">Welcome back, here is your daily summary.</p>
+      </div>
+
+      <div class="flex items-center space-x-5">
+        <div class="relative hidden md:block group">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-sm group-focus-within:text-blue-500 transition-colors"></i>
+          <input type="text" placeholder="Search anything..." class="pl-9 pr-4 py-2 bg-slate-100/50 border border-slate-200 rounded-lg text-sm w-64 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium placeholder:font-normal">
+        </div>
+
+        <button class="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50 transition-all shadow-sm relative">
+          <i class="fa-regular fa-bell text-lg"></i>
+          <span class="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full border-2 border-white"></span>
+        </button>
+
+        <button class="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50 transition-all shadow-sm">
+          <i class="fa-solid fa-gear text-lg"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- DYNAMIC CONTENT BASED ON ROUTE -->
+    <main class="flex-1 w-full overflow-y-auto p-8 relative custom-scrollbar bg-[#F7F9FC]">
+      <div class="min-h-full flex flex-col">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+
+  </div>
+</div>
+
+
+========== E:\ERP\erp.client\src\app\app.routes.ts ==========
+
+import { Routes } from '@angular/router';
+
+import { BrandsComponent } from './pages/brands/brands.component';
+import { SubBrandsComponent } from './pages/sub-brands/sub-brands.component';
+import { ItemRegistrationComponent } from './pages/items/item-registration.component';
+import { TotalItemsComponent } from './pages/total-items/total-items.component';
+
+export const routes: Routes = [
+  { path: 'add-items', component: ItemRegistrationComponent },
+  { path: 'total-items', component: TotalItemsComponent },
+  { path: 'brands', component: BrandsComponent },
+  { path: 'sub-brands', component: SubBrandsComponent },
+
+  { path: '', redirectTo: 'add-items', pathMatch: 'full' }
+];
+
+
+========== E:\ERP\erp.client\src\app\app.ts ==========
+
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule, RouterOutlet } from '@angular/router';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [CommonModule, RouterModule, RouterOutlet],
+  templateUrl: './app.html'
+})
+export class AppComponent {
+  // This is the toggle variable
+  isInventoryOpen: boolean = true; 
+
+  toggleInventory() {
+    this.isInventoryOpen = !this.isInventoryOpen;
+  }
+}
+
+
+========== E:\ERP\erp.client\src\app\pages\dashboard\dashboard.component.html ==========
+
+<div class="max-w-[1600px] mx-auto animate-fade-in space-y-6">
+
+  <!-- Top KPI Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div class="bg-white rounded-2xl p-6 border border-slate-200/60 shadow-sm hover:shadow-md transition-shadow">
+      <p class="text-slate-500 text-sm font-semibold mb-1">Total Revenue</p>
+      <h3 class="text-3xl font-bold text-slate-900 mb-2">$124,500.00</h3>
+      <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md"><i class="fa-solid fa-arrow-trend-up mr-1"></i>+15.2% vs last month</span>
+    </div>
+    <div class="bg-white rounded-2xl p-6 border border-slate-200/60 shadow-sm hover:shadow-md transition-shadow">
+      <p class="text-slate-500 text-sm font-semibold mb-1">Total Expenses</p>
+      <h3 class="text-3xl font-bold text-slate-900 mb-2">$45,200.00</h3>
+      <span class="text-xs font-bold text-rose-600 bg-rose-50 px-2 py-1 rounded-md"><i class="fa-solid fa-arrow-trend-up mr-1"></i>+4.1% vs last month</span>
+    </div>
+    <div class="bg-white rounded-2xl p-6 border border-slate-200/60 shadow-sm hover:shadow-md transition-shadow">
+      <p class="text-slate-500 text-sm font-semibold mb-1">Net Profit Margin</p>
+      <h3 class="text-3xl font-bold text-emerald-600 mb-2">$79,300.00</h3>
+      <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md"><i class="fa-solid fa-arrow-trend-up mr-1"></i>+22.4% vs last month</span>
+    </div>
+    <div class="bg-white rounded-2xl p-6 border border-slate-200/60 shadow-sm hover:shadow-md transition-shadow">
+      <p class="text-slate-500 text-sm font-semibold mb-1">Total Inventory Value</p>
+      <h3 class="text-3xl font-bold text-slate-900 mb-2">$340,000.00</h3>
+      <span class="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-1 rounded-md">Across 3 Warehouses</span>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="bg-white rounded-2xl p-6 border border-slate-200/60 shadow-sm lg:col-span-2">
+      <h3 class="text-lg font-bold text-slate-900 mb-4">Revenue vs Expenses</h3>
+      <apx-chart [series]="revenueChart.series" [chart]="revenueChart.chart" [colors]="revenueChart.colors" [dataLabels]="revenueChart.dataLabels" [stroke]="revenueChart.stroke" [fill]="revenueChart.fill" [xaxis]="revenueChart.xaxis" [grid]="revenueChart.grid"></apx-chart>
+    </div>
+    <div class="bg-white rounded-2xl p-6 border border-slate-200/60 shadow-sm">
+      <h3 class="text-lg font-bold text-slate-900 mb-4">Revenue by Channel</h3>
+      <apx-chart [series]="donutChart.series" [chart]="donutChart.chart" [labels]="donutChart.labels" [colors]="donutChart.colors" [dataLabels]="donutChart.dataLabels" [legend]="donutChart.legend"></apx-chart>
+    </div>
+  </div>
+
+  <!-- Recent Activity Table -->
+  <div class="bg-white rounded-2xl border border-slate-200/60 shadow-sm overflow-hidden">
+    <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+      <h3 class="text-lg font-bold text-slate-900">Recent System Activity</h3>
+      <button class="text-sm font-bold text-blue-600 hover:text-blue-800">View All Activity</button>
+    </div>
+    <table class="w-full text-left text-sm">
+      <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+        <tr>
+          <th class="p-4 font-semibold">Transaction ID</th>
+          <th class="p-4 font-semibold">Entity</th>
+          <th class="p-4 font-semibold">Type</th>
+          <th class="p-4 font-semibold">Amount</th>
+          <th class="p-4 font-semibold">Status</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <tr class="hover:bg-slate-50">
+          <td class="p-4 font-medium text-blue-600">INV-9021</td>
+          <td class="p-4 font-medium text-slate-800">Acme Corp</td>
+          <td class="p-4 text-slate-600">Sales Invoice</td>
+          <td class="p-4 font-bold text-emerald-600">+$12,500.00</td>
+          <td class="p-4"><span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded text-xs font-bold">Paid</span></td>
+        </tr>
+        <tr class="hover:bg-slate-50">
+          <td class="p-4 font-medium text-blue-600">PO-9022</td>
+          <td class="p-4 font-medium text-slate-800">Global Supplies Ltd</td>
+          <td class="p-4 text-slate-600">Purchase Order</td>
+          <td class="p-4 font-bold text-rose-600">-$3,200.00</td>
+          <td class="p-4"><span class="bg-amber-100 text-amber-700 px-2 py-1 rounded text-xs font-bold">Pending</span></td>
+        </tr>
+        <tr class="hover:bg-slate-50">
+          <td class="p-4 font-medium text-blue-600">INV-9023</td>
+          <td class="p-4 font-medium text-slate-800">Tech Solutions Inc</td>
+          <td class="p-4 text-slate-600">Sales Invoice</td>
+          <td class="p-4 font-bold text-emerald-600">+$8,450.00</td>
+          <td class="p-4"><span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded text-xs font-bold">Paid</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+========== E:\ERP\erp.client\src\app\pages\dashboard\dashboard.component.ts ==========
+
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { NgApexchartsModule } from 'ng-apexcharts';
+
+@Component({
+  selector: 'app-dashboard',
+  standalone: true,
+  imports: [CommonModule, NgApexchartsModule],
+  templateUrl: './dashboard.component.html'
+})
+export class DashboardComponent {
+  // 1. Revenue Chart
+  public revenueChart: any = {
+    series: [{ name: 'Revenue', data: [31000, 40000, 28000, 51000, 42000, 109000, 100000] }, { name: 'Expenses', data: [11000, 32000, 45000, 32000, 34000, 52000, 41000] }],
+    chart: { height: 320, type: 'area', fontFamily: 'Inter, sans-serif', toolbar: { show: false } },
+    colors: ['#3b82f6', '#10b981'], dataLabels: { enabled: false }, stroke: { curve: 'smooth', width: 3 },
+    fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.3, opacityTo: 0.05 } },
+    xaxis: { categories: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], axisBorder: { show: false }, axisTicks: { show: false } },
+    grid: { borderColor: '#f1f5f9', strokeDashArray: 4 }
+  };
+
+  // 2. Pie Chart
+  public donutChart: any = {
+    series: [44, 55, 13, 43], labels: ['Cement', 'Steel', 'Blocks', 'Bricks'],
+    chart: { type: 'donut', height: 300, fontFamily: 'Inter, sans-serif' },
+    colors: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'], dataLabels: { enabled: false },
+    legend: { position: 'bottom' }, stroke: { width: 2 }
+  };
+}
+
+
+========== E:\ERP\erp.client\src\app\pages\dashboard\dashboard.css ==========
+
+
+
+========== E:\ERP\erp.client\src\app\pages\estimators\estimators.component.html ==========
+
+<div class="max-w-6xl mx-auto animate-fade-in">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+    <!-- Asset Management -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden">
+      <div class="bg-slate-900 p-6 text-white">
+        <h2 class="text-xl font-bold flex items-center"><i class="fa-solid fa-building mr-3 text-blue-400"></i>Asset Management</h2>
+        <p class="text-sm text-slate-400 mt-1">Track company assets and depreciation.</p>
+      </div>
+      <div class="p-8 space-y-6">
+        <div class="grid grid-cols-2 gap-4">
+          <div><label class="block text-sm font-semibold mb-2">Asset Name</label><input type="text" class="w-full border p-2.5 rounded-lg text-sm" placeholder="e.g. Delivery Van"></div>
+          <div><label class="block text-sm font-semibold mb-2">Purchase Date</label><input type="date" class="w-full border p-2.5 rounded-lg text-sm"></div>
+          <div><label class="block text-sm font-semibold mb-2">Purchase Cost ($)</label><input type="number" class="w-full border p-2.5 rounded-lg text-sm"></div>
+          <div><label class="block text-sm font-semibold mb-2">Useful Life (Years)</label><input type="number" class="w-full border p-2.5 rounded-lg text-sm"></div>
+        </div>
+
+        <div class="bg-blue-50 rounded-xl p-6 border border-blue-100">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-sm font-semibold text-blue-800">Annual Depreciation:</span>
+            <span class="text-sm font-bold text-blue-900">$0.00</span>
+          </div>
+          <div class="flex justify-between items-center border-t border-blue-200 pt-3 mt-3">
+            <span class="text-lg font-bold text-blue-900">Current Book Value:</span>
+            <span class="text-2xl font-bold text-blue-700">$0.00</span>
+          </div>
+        </div>
+        <button class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-bold shadow-lg transition-all">Add Asset</button>
+      </div>
+    </div>
+
+    <!-- Cost Estimator -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden">
+      <div class="bg-slate-900 p-6 text-white">
+        <h2 class="text-xl font-bold flex items-center"><i class="fa-solid fa-calculator mr-3 text-emerald-400"></i>Job Cost Estimator</h2>
+        <p class="text-sm text-slate-400 mt-1">Estimate costs for a specific project or order.</p>
+      </div>
+      <div class="p-8 space-y-6">
+        <div class="grid grid-cols-2 gap-4">
+          <div><label class="block text-sm font-semibold mb-2">Material Cost ($)</label><input type="number" class="w-full border p-2.5 rounded-lg text-sm"></div>
+          <div><label class="block text-sm font-semibold mb-2">Labor Hours</label><input type="number" class="w-full border p-2.5 rounded-lg text-sm"></div>
+          <div><label class="block text-sm font-semibold mb-2">Hourly Rate ($)</label><input type="number" class="w-full border p-2.5 rounded-lg text-sm"></div>
+          <div><label class="block text-sm font-semibold mb-2">Overhead (%)</label><input type="number" class="w-full border p-2.5 rounded-lg text-sm"></div>
+        </div>
+
+        <div class="bg-emerald-50 rounded-xl p-6 border border-emerald-100">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-sm font-semibold text-emerald-800">Total Labor Cost:</span>
+            <span class="text-sm font-bold text-emerald-900">$0.00</span>
+          </div>
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-sm font-semibold text-emerald-800">Total Overhead:</span>
+            <span class="text-sm font-bold text-emerald-900">$0.00</span>
+          </div>
+          <div class="flex justify-between items-center border-t border-emerald-200 pt-3 mt-3">
+            <span class="text-lg font-bold text-emerald-900">Estimated Project Cost:</span>
+            <span class="text-2xl font-bold text-emerald-700">$0.00</span>
+          </div>
+        </div>
+        <button class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-lg font-bold shadow-lg transition-all">Save Estimate</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+========== E:\ERP\erp.client\src\app\pages\estimators\estimators.component.ts ==========
+
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-estimators',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './estimators.component.html' // <-- No styleUrls!
+})
+export class EstimatorsComponent { }
+
+
+========== E:\ERP\erp.client\src\app\pages\estimators\estimators.css ==========
+
+
+
+========== E:\ERP\erp.client\src\app\pages\inventory\inventory.component.html ==========
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200/60 p-6 max-w-6xl animate-fade-in">
+
+  <div class="mb-4 pb-4 border-b border-slate-200 flex justify-between items-center">
+    <h2 class="text-lg font-bold text-slate-900">Item Registration</h2>
+    <span class="text-xs font-semibold text-rose-500">Fields marked with * should be filled</span>
+  </div>
+
+  <form class="space-y-4">
+
+    <!-- Top Row: Brand & SubBrand -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-100 mb-6">
+      <div class="flex items-end space-x-2">
+        <div class="flex-1">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Brand</label>
+          <select class="w-full border border-slate-300 rounded-md p-2 text-sm bg-white outline-none focus:border-blue-500">
+            <option>General</option>
+            <option>Electronics</option>
+          </select>
+        </div>
+        <button type="button" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-2 rounded-md text-sm font-bold transition-colors">Add</button>
+      </div>
+
+      <div class="flex items-end space-x-2">
+        <div class="flex-1">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Sub Brand</label>
+          <select class="w-full border border-slate-300 rounded-md p-2 text-sm bg-white outline-none focus:border-blue-500">
+            <option>Select Sub Brand</option>
+          </select>
+        </div>
+        <button type="button" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-2 rounded-md text-sm font-bold transition-colors">Add</button>
+      </div>
+    </div>
+
+    <!-- Main Form Grid (Matching the document exactly) -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+      <!-- Column 1 -->
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Product Code</label>
+          <input type="text" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Quantity</label>
+          <input type="number" value="0" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Loading Mazdoor</label>
+          <select class="w-full border border-slate-300 rounded-md p-2 text-sm bg-white outline-none">
+            <option>Zero Item List</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Column 2 -->
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Item Name *</label>
+          <input type="text" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Loading</label>
+          <input type="number" value="0" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Un Loading Mazdoor</label>
+          <select class="w-full border border-slate-300 rounded-md p-2 text-sm bg-white outline-none">
+            <option>Select</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Column 3 -->
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Unit</label>
+          <select class="w-full border border-slate-300 rounded-md p-2 text-sm bg-white outline-none">
+            <option>KG</option>
+            <option>Piece</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Un Loading</label>
+          <input type="number" value="0" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Driver Name</label>
+          <select class="w-full border border-slate-300 rounded-md p-2 text-sm bg-white outline-none">
+            <option>Select Driver</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Column 4 -->
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1 text-blue-600">Cost Price *</label>
+          <input type="number" class="w-full border-2 border-green-500 rounded-md p-2 text-sm outline-none bg-green-50">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Karaya</label>
+          <input type="number" value="0" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Other Amount</label>
+          <input type="number" value="0" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none">
+        </div>
+      </div>
+    </div>
+
+    <!-- Second Row -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+      <div class="md:col-span-2">
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Other Amount Description</label>
+        <input type="text" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Product Sale Price</label>
+        <input type="number" value="0" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Product Name (URD)</label>
+        <input type="text" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none">
+      </div>
+    </div>
+
+    <!-- Third Row -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Margin</label>
+        <input type="number" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Purchase Total Amount</label>
+        <input type="number" disabled class="w-full border border-slate-200 rounded-md p-2 text-sm bg-slate-100 text-slate-500 outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Total Cost Price</label>
+        <input type="number" disabled class="w-full border border-slate-200 rounded-md p-2 text-sm bg-slate-100 text-slate-500 outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Total Amount</label>
+        <input type="number" disabled class="w-full border border-slate-200 rounded-md p-2 text-sm bg-slate-100 text-slate-500 outline-none">
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="mt-8 flex space-x-3 border-t border-slate-200 pt-6">
+      <button type="button" class="px-6 py-2 border border-yellow-400 text-yellow-600 rounded-md text-sm font-bold hover:bg-yellow-50 transition-colors">Update</button>
+      <button type="button" class="px-6 py-2 border border-slate-300 text-slate-700 rounded-md text-sm font-bold hover:bg-slate-50 transition-colors">Submit</button>
+      <button type="button" class="px-6 py-2 border border-slate-300 text-slate-700 rounded-md text-sm font-bold hover:bg-slate-50 transition-colors">Cancel</button>
+    </div>
+
+  </form>
+  <router-outlet></router-outlet>
+</div>
+
+
+========== E:\ERP\erp.client\src\app\pages\inventory\inventory.component.ts ==========
+
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-inventory',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './inventory.component.html'
+})
+export class InventoryComponent {
+  activeTab: string = 'products'; // 'products', 'warehouses', 'adjustments'
+
+  // Mock Data for Products
+  products = [
+    { sku: 'ITM-001', name: 'Wireless Mouse Pro', category: 'Electronics', warehouse: 'Main Warehouse', stock: 450, cost: 15.00, retail: 29.99, status: 'In Stock' },
+    { sku: 'ITM-002', name: 'Mechanical Keyboard', category: 'Electronics', warehouse: 'Main Warehouse', stock: 12, cost: 45.00, retail: 89.99, status: 'Low Stock' },
+    { sku: 'ITM-003', name: 'Office Chair Ergonomic', category: 'Furniture', warehouse: 'Warehouse B', stock: 0, cost: 80.00, retail: 150.00, status: 'Out of Stock' },
+    { sku: 'ITM-004', name: 'A4 Paper Ream', category: 'Office Supplies', warehouse: 'Main Warehouse', stock: 1200, cost: 3.50, retail: 6.00, status: 'In Stock' },
+  ];
+
+  // Mock Data for Warehouses
+  warehouses = [
+    { id: 'WH-01', name: 'Main Warehouse', location: 'New York, USA', manager: 'John Doe', capacity: '85%' },
+    { id: 'WH-02', name: 'Warehouse B', location: 'Texas, USA', manager: 'Jane Smith', capacity: '40%' },
+  ];
+
+  // New Product Object
+  newProduct = { name: '', sku: '', category: 'Electronics', warehouse: 'Main Warehouse', stock: 0, cost: 0, retail: 0 };
+
+  setTab(tab: string) {
+    this.activeTab = tab;
+  }
+
+  saveProduct() {
+    if(this.newProduct.name && this.newProduct.sku) {
+      this.products.unshift({
+        sku: this.newProduct.sku,
+        name: this.newProduct.name,
+        category: this.newProduct.category,
+        warehouse: this.newProduct.warehouse,
+        stock: this.newProduct.stock,
+        cost: this.newProduct.cost,
+        retail: this.newProduct.retail,
+        status: this.newProduct.stock > 10 ? 'In Stock' : (this.newProduct.stock > 0 ? 'Low Stock' : 'Out of Stock')
+      });
+      this.newProduct = { name: '', sku: '', category: 'Electronics', warehouse: 'Main Warehouse', stock: 0, cost: 0, retail: 0 };
+      alert('Product added to inventory!');
+    }
+  }
+}
+
+
+========== E:\ERP\erp.client\src\app\pages\inventory\inventory.css ==========
+
+
+
+========== E:\ERP\erp.client\src\app\pages\inventory\add-item\add-item.css ==========
+
+
+
+========== E:\ERP\erp.client\src\app\pages\inventory\add-item\add-item.html ==========
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200/60 p-6 max-w-6xl animate-fade-in">
+
+  <div class="mb-4 pb-4 border-b border-slate-200 flex justify-between items-center">
+    <h2 class="text-lg font-bold text-slate-900">Item Registration</h2>
+    <span class="text-xs font-semibold text-rose-500">Fields marked with * should be filled</span>
+  </div>
+
+  <form class="space-y-4">
+
+    <!-- Top Row: Brand & SubBrand (Nested Dropdowns) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-100 mb-6">
+      <div class="flex items-end space-x-2">
+        <div class="flex-1">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Brand</label>
+          <select [(ngModel)]="selectedBrand" (change)="onBrandChange()" name="brand" class="w-full border border-slate-300 rounded-md p-2 text-sm bg-white outline-none focus:border-blue-500">
+            <option value="">Select Brand</option>
+            <option *ngFor="let b of brands" [value]="b">{{ b }}</option>
+          </select>
+        </div>
+        <button type="button" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-2 rounded-md text-sm font-bold transition-colors">Add</button>
+      </div>
+
+      <div class="flex items-end space-x-2">
+        <div class="flex-1">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Sub Brand</label>
+          <select [(ngModel)]="selectedSubBrand" name="subBrand" [disabled]="!selectedBrand" class="w-full border border-slate-300 rounded-md p-2 text-sm bg-white outline-none disabled:bg-slate-100 focus:border-blue-500">
+            <option value="">Select Sub Brand</option>
+            <option *ngFor="let sb of availableSubBrands" [value]="sb">{{ sb }}</option>
+          </select>
+        </div>
+        <button type="button" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-2 rounded-md text-sm font-bold transition-colors">Add</button>
+      </div>
+    </div>
+
+    <!-- Main Form Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+      <!-- Column 1 -->
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Product Code</label>
+          <input type="text" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Quantity</label>
+          <input type="number" value="0" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Loading Mazdoor</label>
+          <select class="w-full border border-slate-300 rounded-md p-2 text-sm bg-white outline-none">
+            <option>Zero Item List</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Column 2 -->
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Item Name *</label>
+          <input type="text" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Loading</label>
+          <input type="number" value="0" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Un Loading Mazdoor</label>
+          <select class="w-full border border-slate-300 rounded-md p-2 text-sm bg-white outline-none">
+            <option>Select</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Column 3 -->
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Unit</label>
+          <select class="w-full border border-slate-300 rounded-md p-2 text-sm bg-white outline-none">
+            <option>KG</option>
+            <option>Piece</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Un Loading</label>
+          <input type="number" value="0" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Driver Name</label>
+          <select class="w-full border border-slate-300 rounded-md p-2 text-sm bg-white outline-none">
+            <option>Select Driver</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Column 4 -->
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1 text-blue-600">Cost Price *</label>
+          <input type="number" class="w-full border-2 border-green-500 rounded-md p-2 text-sm outline-none bg-green-50">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Karaya</label>
+          <input type="number" value="0" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Other Amount</label>
+          <input type="number" value="0" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none">
+        </div>
+      </div>
+    </div>
+
+    <!-- Second Row -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+      <div class="md:col-span-2">
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Other Amount Description</label>
+        <input type="text" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Product Sale Price</label>
+        <input type="number" value="0" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Product Name (URD)</label>
+        <input type="text" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none">
+      </div>
+    </div>
+
+    <!-- Third Row -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Margin</label>
+        <input type="number" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Purchase Total Amount</label>
+        <input type="number" disabled class="w-full border border-slate-200 rounded-md p-2 text-sm bg-slate-100 text-slate-500 outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Total Cost Price</label>
+        <input type="number" disabled class="w-full border border-slate-200 rounded-md p-2 text-sm bg-slate-100 text-slate-500 outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Total Amount</label>
+        <input type="number" disabled class="w-full border border-slate-200 rounded-md p-2 text-sm bg-slate-100 text-slate-500 outline-none">
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="mt-8 flex space-x-3 border-t border-slate-200 pt-6">
+      <button type="button" class="px-6 py-2 border border-yellow-400 text-yellow-600 rounded-md text-sm font-bold hover:bg-yellow-50 transition-colors">Update</button>
+      <button type="button" class="px-6 py-2 border border-slate-300 text-slate-700 rounded-md text-sm font-bold hover:bg-slate-50 transition-colors">Submit</button>
+      <button type="button" class="px-6 py-2 border border-slate-300 text-slate-700 rounded-md text-sm font-bold hover:bg-slate-50 transition-colors">Cancel</button>
+    </div>
+
+  </form>
+</div>
+
+
+========== E:\ERP\erp.client\src\app\pages\inventory\add-item\add-item.ts ==========
+
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-add-item',
+  standalone: true,
+  imports: [CommonModule, FormsModule], // <-- CRITICAL: This makes ngModel and ngFor work
+  templateUrl: './add-item.html'
+})
+export class AddItemComponent {
+  selectedBrand: string = '';
+  selectedSubBrand: string = '';
+
+  // Data for Nested Dropdowns
+  brands = ['Block', 'Bricks', 'Building Wire', 'Cement', 'Chips', 'Crush'];
+  
+  subBrandsMap: any = {
+    'Block': ['5"', '4"', '8"', 'PF', '33J'],
+    'Bricks': ['PF', '33J', 'Awal 33', 'Pila 33', 'Cancur'],
+    'Building Wire': ['Bw'],
+    'Cement': ['PakCem', 'Kohat', 'Cherat', 'Deewan', 'BestWay', 'Lucky'],
+    'Chips': ['Chips 1', 'Chips 2'],
+    'Crush': ['Crush 1', 'Crush 2']
+  };
+
+  get availableSubBrands() {
+    return this.subBrandsMap[this.selectedBrand] || [];
+  }
+
+  onBrandChange() {
+    this.selectedSubBrand = ''; // Reset sub-brand when parent brand changes
+  }
+}
+
+
+========== E:\ERP\erp.client\src\app\pages\inventory\brands\brands.css ==========
+
+
+
+========== E:\ERP\erp.client\src\app\pages\inventory\brands\brands.html ==========
+
+<div class="w-full bg-white rounded-2xl shadow-sm border border-slate-200/60 p-6 animate-fade-in">
+  <div class="flex justify-between items-center mb-6 border-b pb-2">
+    <h2 class="text-lg font-bold text-slate-900">Manage Brands</h2>
+  </div>
+
+  <!-- Add Brand Form -->
+  <div class="flex items-end space-x-3 mb-6 bg-slate-50 p-4 rounded-xl border border-slate-100">
+    <div class="flex-1">
+      <label class="block text-xs font-semibold text-slate-700 mb-1">Brand Name</label>
+      <input type="text" placeholder="e.g. Cement, Steel, Electronics" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none focus:border-blue-500">
+    </div>
+    <button class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md text-sm font-bold shadow-sm transition-all">Add Brand</button>
+  </div>
+
+  <!-- Brands Table -->
+  <div class="border border-slate-300 rounded-lg overflow-hidden">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-[#1e293b] text-white">
+        <tr>
+          <th class="p-3 w-16 border-r border-slate-600 text-center">S.No</th>
+          <th class="p-3 border-r border-slate-600">Brand Name</th>
+          <th class="p-3 w-32 text-center">Action</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200">
+        <tr class="hover:bg-slate-50 text-slate-700">
+          <td class="p-3 border-r border-slate-200 text-center">1</td>
+          <td class="p-3 border-r border-slate-200 font-medium">Block</td>
+          <td class="p-3 text-center">
+            <button class="text-blue-600 hover:underline text-xs font-bold mr-2">Edit</button>
+            <button class="text-rose-600 hover:underline text-xs font-bold">Delete</button>
+          </td>
+        </tr>
+        <tr class="hover:bg-slate-50 text-slate-700">
+          <td class="p-3 border-r border-slate-200 text-center">2</td>
+          <td class="p-3 border-r border-slate-200 font-medium">Cement</td>
+          <td class="p-3 text-center">
+            <button class="text-blue-600 hover:underline text-xs font-bold mr-2">Edit</button>
+            <button class="text-rose-600 hover:underline text-xs font-bold">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+========== E:\ERP\erp.client\src\app\pages\inventory\brands\brands.ts ==========
+
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-brands',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './brands.html'
+})
+export class BrandsComponent {
+  newBrandName: string = '';
+  searchQuery: string = '';
+  brands = [
+    { sNo: 1, name: 'Block' },
+    { sNo: 2, name: 'Bricks' },
+    { sNo: 3, name: 'Building Wire' },
+    { sNo: 4, name: 'Cement' },
+    { sNo: 5, name: 'Chips' },
+  ];
+  selectedBrandId: number | null = null;
+
+  get filteredBrands() {
+    if (!this.searchQuery) return this.brands;
+    return this.brands.filter(b => b.name.toLowerCase().includes(this.searchQuery.toLowerCase()));
+  }
+
+  addBrand() {
+    if (this.newBrandName.trim()) {
+      const nextId = this.brands.length > 0 ? Math.max(...this.brands.map(b => b.sNo)) + 1 : 1;
+      this.brands.push({ sNo: nextId, name: this.newBrandName });
+      this.newBrandName = '';
+    }
+  }
+  selectBrand(id: number) { this.selectedBrandId = id; }
+}
+
+
+========== E:\ERP\erp.client\src\app\pages\inventory\sub-brands\sub-brands.css ==========
+
+
+
+========== E:\ERP\erp.client\src\app\pages\inventory\sub-brands\sub-brands.html ==========
+
+<div class="w-full bg-white rounded-2xl shadow-sm border border-slate-200/60 p-6 animate-fade-in">
+  <h2 class="text-lg font-bold text-slate-900 mb-4 border-b pb-2">Sub Brands List</h2>
+  <div class="grid grid-cols-3 gap-4 mb-6">
+    <select class="border border-slate-300 rounded-md p-2 text-sm outline-none"><option>Select Brand</option></select>
+    <input type="text" placeholder="Enter Sub Brand Name" class="border border-slate-300 rounded-md p-2 text-sm outline-none">
+    <button class="bg-blue-600 text-white px-6 py-2 rounded-md text-sm font-bold">Add Sub Brand</button>
+  </div>
+  <table class="w-full text-left text-sm border border-slate-200">
+    <thead class="bg-[#1e293b] text-white">
+      <tr><th class="p-2 w-16">S.No</th><th class="p-2">Category</th><th class="p-2">SubCategory</th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      <tr><td class="p-2">1</td><td class="p-2">Block</td><td class="p-2">5"</td></tr>
+      <tr><td class="p-2">2</td><td class="p-2">Cement</td><td class="p-2">Cherat</td></tr>
+    </tbody>
+  </table>
+</div>
+
+
+========== E:\ERP\erp.client\src\app\pages\inventory\sub-brands\sub-brands.ts ==========
+
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-sub-brands',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './sub-brands.html'
+})
+export class SubBrandsComponent {
+  selectedBrand: string = '';
+  newSubBrandName: string = '';
+  searchQuery: string = '';
+  brands = ['Block', 'Bricks', 'Building Wire', 'Cement'];
+  subBrands = [
+    { sNo: 1, category: 'Block', subCategory: '5"' },
+    { sNo: 2, category: 'Block', subCategory: '4"' },
+    { sNo: 3, category: 'Cement', subCategory: 'Cherat' },
+  ];
+  selectedSubBrandId: number | null = null;
+
+  get filteredSubBrands() {
+    if (!this.searchQuery) return this.subBrands;
+    return this.subBrands.filter(sb => sb.subCategory.toLowerCase().includes(this.searchQuery.toLowerCase()));
+  }
+
+  addSubBrand() {
+    if (this.selectedBrand && this.newSubBrandName.trim()) {
+      const nextId = this.subBrands.length > 0 ? Math.max(...this.subBrands.map(sb => sb.sNo)) + 1 : 1;
+      this.subBrands.push({ sNo: nextId, category: this.selectedBrand, subCategory: this.newSubBrandName });
+      this.newSubBrandName = '';
+    }
+  }
+  selectSubBrand(id: number) { this.selectedSubBrandId = id; }
+}
+
+
+========== E:\ERP\erp.client\src\app\pages\inventory\total-items\total-items.css ==========
+
+
+
+========== E:\ERP\erp.client\src\app\pages\inventory\total-items\total-items.html ==========
+
+<div class="w-full bg-white rounded-2xl shadow-sm border border-slate-200/60 p-6 animate-fade-in">
+  <div class="flex flex-col md:flex-row justify-between items-center mb-6 space-y-4 md:space-y-0">
+    <div class="flex space-x-3 w-full md:w-auto">
+      <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm transition-all flex items-center">
+        <i class="fa-solid fa-file-excel mr-2"></i> Export To Excel
+      </button>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto border border-slate-200 rounded-xl relative">
+    <table class="w-full text-left text-sm whitespace-nowrap">
+      <thead class="bg-[#1e293b] text-white sticky top-0 z-10">
+        <tr>
+          <th class="p-3 w-12 text-center border-r border-slate-600">></th>
+          <th class="p-3 border-r border-slate-600">S.No</th>
+          <th class="p-3 border-r border-slate-600">ItemId</th>
+          <th class="p-3 border-r border-slate-600 w-1/4">Name</th>
+          <th class="p-3 border-r border-slate-600">Sale Price</th>
+          <th class="p-3 border-r border-slate-600">QTY</th>
+          <th class="p-3 border-r border-slate-600">Cost Price</th>
+          <th class="p-3">Unit</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 bg-white">
+        <tr class="hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer">
+          <td class="p-3 text-center border-r border-slate-200/50"><i class="fa-solid fa-caret-right text-slate-300"></i></td>
+          <td class="p-3 border-r border-slate-200/50">1</td>
+          <td class="p-3 border-r border-slate-200/50">001</td>
+          <td class="p-3 border-r border-slate-200/50 font-medium">pk/com01</td>
+          <td class="p-3 border-r border-slate-200/50">0.00</td>
+          <td class="p-3 border-r border-slate-200/50">0</td>
+          <td class="p-3 border-r border-slate-200/50">1314.00</td>
+          <td class="p-3">KG</td>
+        </tr>
+        <tr class="hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer">
+          <td class="p-3 text-center border-r border-slate-200/50"><i class="fa-solid fa-caret-right text-slate-300"></i></td>
+          <td class="p-3 border-r border-slate-200/50">2</td>
+          <td class="p-3 border-r border-slate-200/50">1059</td>
+          <td class="p-3 border-r border-slate-200/50 font-medium">TP PIPE PN 16...</td>
+          <td class="p-3 border-r border-slate-200/50">945.50</td>
+          <td class="p-3 border-r border-slate-200/50">0</td>
+          <td class="p-3 border-r border-slate-200/50">0.00</td>
+          <td class="p-3">Piece</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+========== E:\ERP\erp.client\src\app\pages\inventory\total-items\total-items.ts ==========
+
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-total-items',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './total-items.html'
+})
+export class TotalItemsComponent {
+  searchQuery: string = '';
+
+  items = [
+    { sNo: 1, itemId: '001', name: 'pk/com01', salePrice: 0.00, qty: 0, costPrice: 1314.00, profit: 1314.00, project: 'SANATORY', subProject: 'PakCom', unit: 'KG' },
+    { sNo: 2, itemId: '1059', name: 'TP PIPE PN 16 2...', salePrice: 945.50, qty: 0, costPrice: 0.00, profit: 945.50, project: 'SANATORY', subProject: 'PPR', unit: 'Piece' },
+    { sNo: 3, itemId: '1060', name: 'TP PIPE PN 16 3...', salePrice: 1512.50, qty: 0, costPrice: 0.00, profit: 1512.50, project: 'SANATORY', subProject: 'PPR', unit: 'Piece' },
+    { sNo: 4, itemId: '1061', name: 'TP PIPE PN 16 4...', salePrice: 2765.00, qty: 0, costPrice: 0.00, profit: 2765.00, project: 'SANATORY', subProject: 'PPR', unit: 'Piece' },
+  ];
+
+  get filteredItems() {
+    if (!this.searchQuery) return this.items;
+    return this.items.filter(item => 
+      item.name.toLowerCase().includes(this.searchQuery.toLowerCase()) || 
+      item.itemId.includes(this.searchQuery)
+    );
+  }
+}
+
+
+========== E:\ERP\erp.client\src\app\pages\purchases\purchases.component.html ==========
+
+<div class="max-w-[1600px] mx-auto animate-fade-in space-y-6">
+
+  <!-- Page Header -->
+  <div class="flex justify-between items-end mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Procurement / Purchases</h1>
+      <p class="text-sm text-slate-500 mt-1">Create purchase orders, manage supplier bills, and update inventory.</p>
+    </div>
+    <div class="flex space-x-3">
+      <button class="bg-white border border-slate-300 text-slate-700 px-4 py-2.5 rounded-lg font-bold shadow-sm hover:bg-slate-50 transition-all text-sm flex items-center">
+        <i class="fa-solid fa-clock-rotate-left mr-2"></i> Pending Bills
+      </button>
+      <button class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-bold shadow-md transition-all text-sm flex items-center">
+        <i class="fa-solid fa-file-invoice mr-2"></i> New Purchase Order
+      </button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- LEFT: Supplier & Product Info -->
+    <div class="lg:col-span-2 space-y-6">
+
+      <!-- Supplier Selection -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/60 p-6">
+        <h3 class="text-lg font-bold text-slate-900 mb-4 border-b border-slate-100 pb-2">Vendor Information</h3>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Supplier ID / Name</label>
+            <select class="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500/20">
+              <option>Select Supplier...</option>
+              <option>Global Supplies Ltd</option>
+              <option>Tech Distributors Inc</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Phone</label>
+            <input type="text" placeholder="+1 (555) 000-0000" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Company / Location</label>
+            <input type="text" placeholder="New York, USA" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Current Account Balance</label>
+            <input type="text" value="$0.00" disabled class="w-full border border-slate-200 bg-slate-50 rounded-lg p-2.5 text-sm font-bold text-slate-800 outline-none">
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Entry -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/60 p-6">
+        <h3 class="text-lg font-bold text-slate-900 mb-4 border-b border-slate-100 pb-2">Add Line Item</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+          <div class="md:col-span-2">
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Product Name / Search</label>
+            <input type="text" [(ngModel)]="purchaseData.productName" placeholder="Scan barcode or type name..." class="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Category</label>
+            <select class="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none">
+              <option>Electronics</option>
+              <option>Furniture</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Cost Price ($)</label>
+            <input type="number" [(ngModel)]="purchaseData.costPrice" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Quantity</label>
+            <input type="number" [(ngModel)]="purchaseData.quantity" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Handling/Unloading</label>
+            <input type="number" [(ngModel)]="purchaseData.handlingCharges" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Freight / Transport</label>
+            <input type="number" [(ngModel)]="purchaseData.freightCost" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Invoice Summary -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/60 p-6 flex flex-col justify-between">
+      <div>
+        <h3 class="text-lg font-bold text-slate-900 mb-4 border-b border-slate-100 pb-2">Order Summary</h3>
+
+        <div class="space-y-3 text-sm mb-6">
+          <div class="flex justify-between"><span class="text-slate-500">Sub Total:</span><span class="font-bold text-slate-800">$0.00</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Discount:</span><span class="font-bold text-emerald-600">-$0.00</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Tax:</span><span class="font-bold text-slate-800">$0.00</span></div>
+        </div>
+
+        <!-- Grand Total -->
+        <div class="bg-blue-50 rounded-xl p-4 border border-blue-100">
+          <p class="text-xs font-bold text-blue-800 uppercase tracking-wider mb-1">Total Payable</p>
+          <p class="text-3xl font-bold text-blue-700">$0.00</p>
+        </div>
+      </div>
+
+      <button class="w-full bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-lg font-bold shadow-lg transition-all mt-6 text-sm">
+        Add to Cart
+      </button>
+    </div>
+  </div>
+
+  <!-- Cart Table -->
+  <div class="bg-white rounded-2xl border border-slate-200/60 shadow-sm overflow-hidden">
+    <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+      <h3 class="text-lg font-bold text-slate-900">Purchase Order Items</h3>
+      <button class="text-sm font-bold text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash mr-1"></i> Clear Cart</button>
+    </div>
+    <table class="w-full text-left text-sm">
+      <thead class="text-slate-500 border-b border-slate-200 bg-white">
+        <tr>
+          <th class="p-4 font-semibold">Barcode</th>
+          <th class="p-4 font-semibold">Item Description</th>
+          <th class="p-4 font-semibold">Unit Cost</th>
+          <th class="p-4 font-semibold">Qty</th>
+          <th class="p-4 font-semibold">Total Cost</th>
+          <th class="p-4 font-semibold text-center">Action</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <tr *ngFor="let item of cartItems" class="hover:bg-slate-50">
+          <td class="p-4 text-slate-500">{{ item.barcode }}</td>
+          <td class="p-4 font-bold text-slate-800">{{ item.desc }}</td>
+          <td class="p-4">${{ item.unitPrice.toFixed(2) }}</td>
+          <td class="p-4 font-bold">{{ item.qty }}</td>
+          <td class="p-4 font-bold text-blue-600">${{ item.total.toFixed(2) }}</td>
+          <td class="p-4 text-center">
+            <button class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Submit Button -->
+    <div class="p-6 bg-slate-50 border-t border-slate-200 flex justify-end">
+      <button class="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 rounded-lg font-bold shadow-lg shadow-emerald-500/30 transition-all text-sm flex items-center">
+        <i class="fa-solid fa-check-circle mr-2"></i> Submit Purchase Order
+      </button>
+    </div>
+  </div>
+
+</div>
+
+
+========== E:\ERP\erp.client\src\app\pages\purchases\purchases.component.ts ==========
+
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-purchases',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './purchases.component.html'
+})
+export class PurchasesComponent {
+  // Mock Cart Data
+  cartItems = [
+    { barcode: '890123', desc: 'Wireless Mouse Pro', unitPrice: 15.00, qty: 10, total: 150.00 },
+    { barcode: '890124', desc: 'Mechanical Keyboard', unitPrice: 45.00, qty: 5, total: 225.00 }
+  ];
+
+  // Form Data
+  purchaseData = {
+    supplierId: '',
+    supplierName: '',
+    phone: '',
+    company: '',
+    location: '',
+    currentBalance: 0,
+    category: 'Electronics',
+    subCategory: 'Accessories',
+    productCode: '',
+    productName: '',
+    costPrice: 0,
+    quantity: 1,
+    handlingCharges: 0, // Was Loading/Unloading
+    freightCost: 0,     // Was Karaya
+    otherCharges: 0,    // Was Mazdoor/Other
+    margin: 0,
+    salePrice: 0
+  };
+
+  calculateTotal() {
+    const productTotal = this.purchaseData.costPrice * this.purchaseData.quantity;
+    const extraCharges = this.purchaseData.handlingCharges + this.purchaseData.freightCost + this.purchaseData.otherCharges;
+    return productTotal + extraCharges;
+  }
+
+  addToCart() {
+    const total = this.calculateTotal();
+    this.cartItems.push({
+      barcode: 'NEW-' + Math.floor(Math.random() * 1000),
+      desc: this.purchaseData.productName,
+      unitPrice: this.purchaseData.costPrice,
+      qty: this.purchaseData.quantity,
+      total: total
+    });
+    // Reset product fields
+    this.purchaseData.productName = '';
+    this.purchaseData.costPrice = 0;
+    this.purchaseData.quantity = 1;
+    this.purchaseData.handlingCharges = 0;
+    this.purchaseData.freightCost = 0;
+    this.purchaseData.otherCharges = 0;
+  }
+}
+
+
+========== E:\ERP\erp.client\src\app\pages\purchases\purchases.css ==========
+

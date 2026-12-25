@@ -1,0 +1,197 @@
+<!-- LOGIN PAGE (no sidebar, no header) -->
+<div *ngIf="isLoginPage">
+  <router-outlet></router-outlet>
+</div>
+
+<!-- APP SHELL (sticky sidebar + no top bar) -->
+<div *ngIf="!isLoginPage" class="flex h-screen w-full bg-[#F7F9FC] text-slate-800 antialiased font-sans overflow-hidden">
+
+  <!-- STICKY SIDEBAR -->
+  <aside (mouseenter)="onSidebarMouseEnter()"
+         (mouseleave)="onSidebarMouseLeave()"
+         [ngClass]="{'w-[80px]': isSidebarCollapsed, 'w-[260px]': !isSidebarCollapsed}"
+         class="bg-[#0B1120] text-slate-400 flex flex-col shadow-2xl z-30 flex-shrink-0 border-r border-slate-800/50 fixed h-full transition-all duration-300 ease-in-out">
+
+    <!-- Logo & Toggle -->
+    <div class="h-[64px] flex items-center relative border-b border-slate-800/50 flex-shrink-0"
+         [ngClass]="isSidebarCollapsed ? 'justify-center' : 'px-5'">
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-500/30 font-bold text-base text-white flex-shrink-0">
+        N
+      </div>
+      <span *ngIf="!isSidebarCollapsed" class="ml-3 text-white text-base font-bold tracking-wide whitespace-nowrap">Nexus ERP</span>
+      <button (click)="toggleSidebar()"
+              class="absolute -right-3 top-[20px] bg-slate-800 text-slate-300 rounded-full w-6 h-6 flex items-center justify-center shadow-md border border-slate-600 hover:bg-blue-600 hover:text-white hover:border-blue-500 transition-all z-50">
+        <i class="fa-solid fa-chevron-left text-[10px] transition-transform duration-300" [ngClass]="{'rotate-180': isSidebarCollapsed}"></i>
+      </button>
+    </div>
+
+    <!-- Notification Bell (in sidebar) -->
+    <div class="px-2 pt-3 pb-1 flex-shrink-0"
+         [ngClass]="isSidebarCollapsed ? 'flex justify-center' : ''">
+      <button class="relative flex items-center rounded-lg hover:bg-slate-800/70 hover:text-white text-slate-400 transition-all"
+              [ngClass]="isSidebarCollapsed ? 'w-10 h-10 justify-center' : 'w-full h-10 px-3 gap-3'">
+        <i class="fa-regular fa-bell text-base"></i>
+        <span *ngIf="!isSidebarCollapsed" class="text-sm font-medium whitespace-nowrap">Notifications</span>
+        <span class="absolute w-2 h-2 bg-rose-500 rounded-full border-2 border-[#0B1120]"
+              [ngClass]="isSidebarCollapsed ? 'top-1.5 right-1.5' : 'top-2 right-3'"></span>
+      </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="py-2 px-2 space-y-0.5 overflow-y-auto overflow-x-hidden custom-scrollbar flex-1">
+
+      <!-- DASHBOARD -->
+      <a routerLink="/dashboard" routerLinkActive="bg-slate-800/80 text-white shadow-sm"
+         class="w-full flex items-center py-2 text-sm font-medium hover:bg-slate-800/50 hover:text-white transition-all rounded-lg cursor-pointer"
+         [ngClass]="isSidebarCollapsed ? 'justify-center' : 'px-3'">
+        <div class="w-6 h-6 flex items-center justify-center flex-shrink-0">
+          <i class="fa-solid fa-chart-pie text-slate-500"></i>
+        </div>
+        <span *ngIf="!isSidebarCollapsed" class="ml-2 whitespace-nowrap">Dashboard</span>
+      </a>
+
+      <!-- POS TERMINAL -->
+      <a routerLink="/pos" routerLinkActive="bg-slate-800/80 text-white shadow-sm"
+         class="w-full flex items-center py-2 text-sm font-medium hover:bg-slate-800/50 hover:text-white transition-all rounded-lg cursor-pointer"
+         [ngClass]="isSidebarCollapsed ? 'justify-center' : 'px-3'">
+        <div class="w-6 h-6 flex items-center justify-center flex-shrink-0">
+          <i class="fa-solid fa-cash-register text-slate-500"></i>
+        </div>
+        <span *ngIf="!isSidebarCollapsed" class="ml-2 whitespace-nowrap">POS Terminal</span>
+      </a>
+
+      <!-- INVENTORY -->
+      <div>
+        <button (click)="toggleInventory()"
+                class="w-full flex items-center py-2 text-sm font-medium hover:bg-slate-800/50 hover:text-white transition-all rounded-lg focus:outline-none"
+                [ngClass]="isSidebarCollapsed ? 'justify-center' : 'px-3'">
+          <div class="w-6 h-6 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-box text-slate-500"></i>
+          </div>
+          <span *ngIf="!isSidebarCollapsed" class="ml-2 whitespace-nowrap flex-1 text-left">Inventory</span>
+          <i *ngIf="!isSidebarCollapsed" class="fa-solid fa-chevron-down text-xs transition-transform duration-200" [ngClass]="{'rotate-180': isInventoryOpen}"></i>
+        </button>
+        <div *ngIf="isInventoryOpen && !isSidebarCollapsed" class="pl-9 pr-2 py-1 space-y-0.5 mt-1 border-l border-slate-700 ml-4">
+          <a routerLink="/inventory/add-item" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Add Items</a>
+          <a routerLink="/inventory/total-items" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Total Items</a>
+          <a routerLink="/inventory/brands" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Brands</a>
+          <a routerLink="/inventory/sub-brands" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Sub Brands</a>
+          <a routerLink="/inventory/item-list-driver" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Item List Driver</a>
+          <a routerLink="/inventory/zero-item-list" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Zero Item List</a>
+          <a routerLink="/inventory/stock-adjustment" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Stock Adjustment</a>
+          <a routerLink="/inventory/stock-ledger" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Stock Ledger</a>
+          <a routerLink="/inventory/items-history" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Items History</a>
+          <a routerLink="/inventory/brand-wise" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Brand Wise</a>
+          <a routerLink="/inventory/sub-brand-wise" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Sub Brand Wise</a>
+        </div>
+      </div>
+
+      <!-- PURCHASES -->
+      <div>
+        <button (click)="togglePurchases()"
+                class="w-full flex items-center py-2 text-sm font-medium hover:bg-slate-800/50 hover:text-white transition-all rounded-lg focus:outline-none"
+                [ngClass]="isSidebarCollapsed ? 'justify-center' : 'px-3'">
+          <div class="w-6 h-6 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-cart-flatbed text-slate-500"></i>
+          </div>
+          <span *ngIf="!isSidebarCollapsed" class="ml-2 whitespace-nowrap flex-1 text-left">Purchases</span>
+          <i *ngIf="!isSidebarCollapsed" class="fa-solid fa-chevron-down text-xs transition-transform duration-200" [ngClass]="{'rotate-180': isPurchasesOpen}"></i>
+        </button>
+        <div *ngIf="isPurchasesOpen && !isSidebarCollapsed" class="pl-9 pr-2 py-1 space-y-0.5 mt-1 border-l border-slate-700 ml-4">
+          <a routerLink="/purchases/add-purchase" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Add Purchase</a>
+          <a routerLink="/purchases/refund-purchase" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Refund Purchase</a>
+          <a routerLink="/purchases/purchase-list" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Purchase List</a>
+          <a routerLink="/purchases/supplier-accounts" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Supplier Accounts</a>
+        </div>
+      </div>
+
+      <!-- ESTIMATORS -->
+      <a routerLink="/estimators" routerLinkActive="bg-slate-800/80 text-white shadow-sm"
+         class="w-full flex items-center py-2 text-sm font-medium hover:bg-slate-800/50 hover:text-white transition-all rounded-lg cursor-pointer"
+         [ngClass]="isSidebarCollapsed ? 'justify-center' : 'px-3'">
+        <div class="w-6 h-6 flex items-center justify-center flex-shrink-0">
+          <i class="fa-solid fa-calculator text-slate-500"></i>
+        </div>
+        <span *ngIf="!isSidebarCollapsed" class="ml-2 whitespace-nowrap">Estimators</span>
+      </a>
+
+      <!-- HUMAN RESOURCE -->
+      <div>
+        <button (click)="toggleHr()"
+                class="w-full flex items-center py-2 text-sm font-medium hover:bg-slate-800/50 hover:text-white transition-all rounded-lg focus:outline-none"
+                [ngClass]="isSidebarCollapsed ? 'justify-center' : 'px-3'">
+          <div class="w-6 h-6 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-users text-slate-500"></i>
+          </div>
+          <span *ngIf="!isSidebarCollapsed" class="ml-2 whitespace-nowrap flex-1 text-left">Human Resource</span>
+          <i *ngIf="!isSidebarCollapsed" class="fa-solid fa-chevron-down text-xs transition-transform duration-200" [ngClass]="{'rotate-180': isHrOpen}"></i>
+        </button>
+        <div *ngIf="isHrOpen && !isSidebarCollapsed" class="pl-9 pr-2 py-1 space-y-0.5 mt-1 border-l border-slate-700 ml-4">
+          <a routerLink="/hr/user-registration" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">User Registration</a>
+          <a routerLink="/hr/customer-registration" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Customer Registration</a>
+          <a routerLink="/hr/mazdoor-registration" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Mazdoor Registration</a>
+          <a routerLink="/hr/driver-registration" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Driver Registration</a>
+          <a routerLink="/hr/admin-registration" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Admin Registration</a>
+          <a routerLink="/hr/account-registration" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Account Registration</a>
+
+          <div class="h-px bg-slate-800 my-1 mx-2"></div>
+          <p class="px-3 py-1 text-[9px] font-bold text-slate-500 uppercase tracking-widest">Lists</p>
+          <a routerLink="/hr/customer-list" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Customer List</a>
+          <a routerLink="/hr/mazdoor-list" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Mazdoori List</a>
+          <a routerLink="/hr/driver-list" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Driver List</a>
+          <a routerLink="/hr/booking-history" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Booking History</a>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div>
+        <button (click)="toggleReports()"
+                class="w-full flex items-center py-2 text-sm font-medium hover:bg-slate-800/50 hover:text-white transition-all rounded-lg focus:outline-none"
+                [ngClass]="isSidebarCollapsed ? 'justify-center' : 'px-3'">
+          <div class="w-6 h-6 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-chart-line text-slate-500"></i>
+          </div>
+          <span *ngIf="!isSidebarCollapsed" class="ml-2 whitespace-nowrap flex-1 text-left">Reports</span>
+          <i *ngIf="!isSidebarCollapsed" class="fa-solid fa-chevron-down text-xs transition-transform duration-200" [ngClass]="{'rotate-180': isReportsOpen}"></i>
+        </button>
+        <div *ngIf="isReportsOpen && !isSidebarCollapsed" class="pl-9 pr-2 py-1 space-y-0.5 mt-1 border-l border-slate-700 ml-4">
+          <a routerLink="/reports/expenses-period" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Expenses by Period</a>
+          <a routerLink="/reports/expenses-each-day" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Expenses Each Day</a>
+          <a routerLink="/reports/categories" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Categories Report</a>
+          <a routerLink="/reports/expense-ledger" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Expense Detail Ledger</a>
+          <a routerLink="/reports/profit-by-area" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Profit by Area</a>
+          <a routerLink="/reports/purchase-report" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Purchase List Report</a>
+          <a routerLink="/reports/total-stock" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Total Stock Summary</a>
+          <a routerLink="/reports/sub-project-stock" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Sub Project Stock</a>
+          <div class="h-px bg-slate-800 my-1 mx-2"></div>
+          <p class="px-3 py-1 text-[9px] font-bold text-slate-500 uppercase tracking-widest">Sales</p>
+          <a routerLink="/reports/sale-details" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Sale Details</a>
+          <a routerLink="/reports/customer-sale-report" routerLinkActive="text-blue-400 font-bold" class="block py-1.5 px-3 rounded text-[13px] text-slate-400 hover:text-white transition-colors cursor-pointer">Customer Sale Report</a>
+        </div>
+      </div>
+
+    </nav>
+
+    <!-- User Profile -->
+    <div class="mt-auto p-3 border-t border-slate-800/50 flex-shrink-0">
+      <div class="flex items-center cursor-pointer hover:bg-slate-800/50 p-2 rounded-xl transition-colors border border-transparent hover:border-slate-700"
+           [ngClass]="isSidebarCollapsed ? 'justify-center' : ''">
+        <img src="https://ui-avatars.com/api/?name=AD&background=1e293b&color=fff" class="w-9 h-9 rounded-full border-2 border-slate-700 flex-shrink-0">
+        <div *ngIf="!isSidebarCollapsed" class="text-left ml-3">
+          <p class="text-sm font-semibold text-white whitespace-nowrap">Admin User</p>
+          <p class="text-xs text-slate-500">Super Admin</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT (No Top Bar) -->
+  <div [ngClass]="{'ml-[80px]': isSidebarCollapsed, 'ml-[260px]': !isSidebarCollapsed}"
+       class="flex-1 flex flex-col h-screen overflow-hidden w-full transition-all duration-300 ease-in-out">
+    <main class="flex-1 w-full overflow-y-auto overflow-x-hidden p-4 md:p-6 relative custom-scrollbar bg-[#F7F9FC]">
+      <div class="min-h-full flex flex-col w-full">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+  </div>
+</div>

@@ -1,0 +1,177 @@
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200/60 p-0 w-full animate-fade-in flex flex-col h-[calc(100dvh-120px)] sm:h-[calc(100vh-140px)] relative">
+
+  <!-- Loading overlay -->
+  <app-loader [isLoading]="isLoading" [overlay]="true" [text]="loaderText"></app-loader>
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 px-4 sm:px-5 py-4 border-b border-slate-200 bg-slate-50 rounded-t-2xl">
+    <div class="min-w-0">
+      <h2 class="text-base font-semibold text-slate-900">Inventory items</h2>
+      <p class="text-xs text-slate-500">{{ items.length }} items in total</p>
+    </div>
+
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
+      <div class="relative w-full sm:w-72">
+        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
+        <input type="text" [(ngModel)]="searchTerm" placeholder="Search by name or barcode"
+               class="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-8 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+        <button *ngIf="searchTerm" (click)="searchTerm = ''" aria-label="Clear search"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+
+      <app-action-button type="add" label="Add item" size="md"
+                         [disabled]="editingRowId !== -1 || isLoading"
+                         (clicked)="addNewRow()"></app-action-button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="flex-1 overflow-auto custom-scrollbar">
+    <table class="w-full min-w-[1100px] border-collapse text-left text-sm whitespace-nowrap">
+      <thead class="sticky top-0 z-10 bg-[#1e293b] text-slate-100">
+        <tr>
+          <th class="px-3 py-3 font-semibold w-16">S.No</th>
+          <th class="px-3 py-3 font-semibold">Barcode</th>
+          <th class="px-3 py-3 font-semibold w-64">Name</th>
+          <th class="px-3 py-3 font-semibold text-right">Sale price</th>
+          <th class="px-3 py-3 font-semibold text-right w-24">Qty</th>
+          <th class="px-3 py-3 font-semibold text-right">Cost price</th>
+          <th class="px-3 py-3 font-semibold text-right">Profit</th>
+          <th class="px-3 py-3 font-semibold">Project</th>
+          <th class="px-3 py-3 font-semibold">Sub project</th>
+          <th class="px-3 py-3 font-semibold">Unit</th>
+          <th class="px-3 py-3 font-semibold text-center w-48">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody class="divide-y divide-slate-100 bg-white">
+        <tr *ngFor="let item of filteredItems"
+            (click)="toggleRow(item)"
+            class="text-slate-700 transition-colors"
+            [ngClass]="editingRowId === item.sNo
+              ? 'bg-blue-50/70 shadow-[inset_3px_0_0_#2563eb]'
+              : 'hover:bg-slate-50 cursor-pointer'">
+
+          <td class="px-3 py-2.5 font-semibold text-slate-500 tabular-nums">{{ item.sNo }}</td>
+
+          <!-- EDIT MODE -->
+          <ng-container *ngIf="editingRowId === item.sNo; else displayMode">
+            <td class="px-2 py-2"><input type="text" [(ngModel)]="item.barcode" [class]="inputCls"></td>
+
+            <td class="px-2 py-2 relative">
+              <input type="text" [(ngModel)]="productSearchQuery"
+                     (input)="onSearchType($any($event.target).value)"
+                     (focus)="showSuggestions = true"
+                     (click)="$event.stopPropagation()"
+                     placeholder="Search product..." [class]="inputCls">
+              <div *ngIf="showSuggestions && filteredSuggestions.length > 0" (click)="$event.stopPropagation()"
+                   class="absolute left-2 right-2 top-full z-50 mt-1 max-h-48 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-xl">
+                <ul class="py-1">
+                  <li *ngFor="let p of filteredSuggestions" (mousedown)="selectProduct(item, p)"
+                      class="cursor-pointer border-b border-slate-50 px-3 py-2 last:border-0 hover:bg-blue-50">
+                    <div class="flex items-center justify-between gap-4">
+                      <span class="text-sm font-semibold text-slate-800">{{ p.name }}</span>
+                      <span class="text-xs text-slate-500 tabular-nums">Rs {{ p.costPrice | number:'1.2-2' }}</span>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </td>
+
+            <td class="px-2 py-2"><input type="number" [(ngModel)]="item.salePrice" (input)="calculateProfit(item)" [class]="inputCls + ' text-right tabular-nums'"></td>
+            <td class="px-2 py-2"><input type="number" [(ngModel)]="item.qty" (input)="calculateProfit(item)" [class]="inputCls + ' text-right tabular-nums'"></td>
+            <td class="px-2 py-2"><input type="number" [(ngModel)]="item.costPrice" (input)="calculateProfit(item)" [class]="inputCls + ' text-right tabular-nums'"></td>
+            <td class="px-2 py-2">
+              <input type="number" [value]="item.profit" readonly tabindex="-1"
+                     class="w-full rounded-md border border-slate-200 bg-slate-100 px-2 py-1.5 text-right text-sm font-semibold tabular-nums outline-none"
+                     [ngClass]="item.profit < 0 ? 'text-rose-600' : 'text-emerald-600'">
+            </td>
+            <td class="px-2 py-2"><input type="text" [(ngModel)]="item.project" [class]="inputCls"></td>
+            <td class="px-2 py-2"><input type="text" [(ngModel)]="item.subProject" [class]="inputCls"></td>
+            <td class="px-2 py-2">
+              <select [(ngModel)]="item.unit" [class]="inputCls">
+                <option>Piece</option>
+                <option>KG</option>
+                <option>Bag</option>
+              </select>
+            </td>
+            <td class="px-2 py-2">
+              <div class="flex items-center justify-center gap-2">
+                <app-action-button type="save" label="Save" [loading]="isSaving" (clicked)="saveEdit()"></app-action-button>
+                <app-action-button type="cancel" label="Cancel" [disabled]="isSaving" (clicked)="cancelEdit()"></app-action-button>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- DISPLAY MODE -->
+          <ng-template #displayMode>
+            <td class="px-3 py-2.5 text-slate-500 tabular-nums">{{ item.barcode }}</td>
+            <td class="px-3 py-2.5 font-medium text-slate-900">{{ item.name }}</td>
+            <td class="px-3 py-2.5 text-right tabular-nums">{{ item.salePrice | number:'1.2-2' }}</td>
+            <td class="px-3 py-2.5 text-right tabular-nums">{{ item.qty }}</td>
+            <td class="px-3 py-2.5 text-right tabular-nums">{{ item.costPrice | number:'1.2-2' }}</td>
+            <td class="px-3 py-2.5 text-right">
+              <span class="inline-block rounded-md px-2 py-0.5 text-xs font-semibold tabular-nums"
+                    [ngClass]="item.profit < 0 ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'">
+                {{ item.profit | number:'1.2-2' }}
+              </span>
+            </td>
+            <td class="px-3 py-2.5 text-slate-600">{{ item.project }}</td>
+            <td class="px-3 py-2.5 text-slate-500">{{ item.subProject }}</td>
+            <td class="px-3 py-2.5">
+              <span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">{{ item.unit }}</span>
+            </td>
+            <td class="px-3 py-2">
+              <div class="flex items-center justify-center gap-2">
+                <app-action-button type="edit" label="Edit" [disabled]="editingRowId !== -1" (clicked)="toggleRow(item)"></app-action-button>
+                <app-action-button type="delete" label="Delete" [disabled]="editingRowId !== -1" (clicked)="promptDelete(item.sNo)"></app-action-button>
+              </div>
+            </td>
+          </ng-template>
+        </tr>
+
+        <!-- Empty state -->
+        <tr *ngIf="!isLoading && filteredItems.length === 0">
+          <td colspan="11" class="px-6 py-16 text-center">
+            <p class="text-sm font-semibold text-slate-700">No items found</p>
+            <p class="mt-1 text-sm text-slate-500">
+              {{ searchTerm ? 'Try a different name or barcode.' : 'Add your first item to get started.' }}
+            </p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Footer -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 rounded-b-2xl border-t border-slate-200 bg-slate-50 px-4 sm:px-5 py-3 text-xs sm:text-sm">
+    <span class="text-slate-500">Showing {{ filteredItems.length }} of {{ items.length }} items</span>
+    <span class="text-slate-500">
+      Total profit
+      <span class="ml-2 font-semibold tabular-nums" [ngClass]="totalProfit < 0 ? 'text-rose-600' : 'text-emerald-600'">
+        {{ totalProfit | number:'1.2-2' }}
+      </span>
+    </span>
+  </div>
+
+  <!-- Delete confirmation -->
+  <app-confirm-modal [isOpen]="isDeleteModalOpen"
+                     title="Delete item?"
+                     message="Are you sure you want to delete this item? This action cannot be undone."
+                     confirmText="Yes, delete item"
+                     cancelText="Cancel"
+                     [isDanger]="true"
+                     (confirmed)="confirmDelete()"
+                     (cancelled)="cancelDelete()">
+  </app-confirm-modal>
+
+  <!-- Notification popup -->
+  <app-popup [isOpen]="showPopup"
+             [message]="popupMessage"
+             [type]="popupType"
+             (closed)="showPopup = false">
+  </app-popup>
+
+</div>

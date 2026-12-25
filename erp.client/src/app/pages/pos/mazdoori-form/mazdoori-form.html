@@ -1,0 +1,121 @@
+<div *ngIf="isOpen"
+     class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
+     (click)="onBackdropClick($event)">
+
+  <div role="dialog" aria-modal="true" aria-labelledby="mazdoori-title"
+       class="flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl">
+
+    <!-- Header -->
+    <header class="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600">
+          <i class="fa-solid fa-people-carry-box"></i>
+        </div>
+        <div>
+          <h2 id="mazdoori-title" class="text-base font-bold text-slate-900">Add Mazdoori</h2>
+          <p class="text-xs text-slate-500">Record loading and unloading labour for this sale</p>
+        </div>
+      </div>
+      <button type="button" (click)="close()" aria-label="Close"
+              class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </header>
+
+    <!-- Body -->
+    <div class="min-h-0 flex-1 space-y-4 overflow-y-auto bg-slate-50 p-5">
+
+      <!-- Loading -->
+      <section class="rounded-xl border border-slate-200 bg-white p-4">
+        <div class="mb-3 flex items-center justify-between">
+          <h3 class="flex items-center gap-2 text-sm font-bold text-slate-800">
+            <i class="fa-solid fa-upload text-blue-600"></i> Loading
+          </h3>
+          <span class="rounded-md px-2 py-0.5 text-[11px] font-semibold"
+                [ngClass]="loadingMargin >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'">
+            Margin: {{ loadingMargin | number:'1.0-2' }}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="col-span-2 text-[11px] font-semibold text-slate-500">
+            Mazdoor
+            <select [(ngModel)]="loadingMazdoor"
+                    class="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+              <option value="">Select mazdoor...</option>
+              <option *ngFor="let m of mazdoorList" [ngValue]="m">{{ m }}</option>
+            </select>
+          </label>
+          <label class="text-[11px] font-semibold text-slate-500">
+            Customer price
+            <input type="number" min="0" [(ngModel)]="loadingCustomerPrice"
+                   class="mt-1 h-9 w-full rounded-lg border border-slate-300 px-2 text-right text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+          </label>
+          <label class="text-[11px] font-semibold text-slate-500">
+            Actual price
+            <input type="number" min="0" [(ngModel)]="loadingActualPrice"
+                   class="mt-1 h-9 w-full rounded-lg border border-slate-300 px-2 text-right text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+          </label>
+        </div>
+        <p *ngIf="submitted && loadingError" class="mt-2 text-[11px] font-semibold text-rose-600">{{ loadingError }}</p>
+      </section>
+
+      <!-- Unloading -->
+      <section class="rounded-xl border border-slate-200 bg-white p-4">
+        <div class="mb-3 flex items-center justify-between">
+          <h3 class="flex items-center gap-2 text-sm font-bold text-slate-800">
+            <i class="fa-solid fa-download text-blue-600"></i> Unloading
+          </h3>
+          <span class="rounded-md px-2 py-0.5 text-[11px] font-semibold"
+                [ngClass]="unLoadingMargin >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'">
+            Margin: {{ unLoadingMargin | number:'1.0-2' }}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="col-span-2 text-[11px] font-semibold text-slate-500">
+            Mazdoor
+            <select [(ngModel)]="unLoadingMazdoor"
+                    class="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+              <option value="">Select mazdoor...</option>
+              <option *ngFor="let m of mazdoorList" [ngValue]="m">{{ m }}</option>
+            </select>
+          </label>
+          <label class="text-[11px] font-semibold text-slate-500">
+            Customer price
+            <input type="number" min="0" [(ngModel)]="unLoadingCustomerPrice"
+                   class="mt-1 h-9 w-full rounded-lg border border-slate-300 px-2 text-right text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+          </label>
+          <label class="text-[11px] font-semibold text-slate-500">
+            Actual price
+            <input type="number" min="0" [(ngModel)]="unLoadingActualPrice"
+                   class="mt-1 h-9 w-full rounded-lg border border-slate-300 px-2 text-right text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+          </label>
+        </div>
+        <p *ngIf="submitted && unLoadingError" class="mt-2 text-[11px] font-semibold text-rose-600">{{ unLoadingError }}</p>
+      </section>
+
+      <p *ngIf="submitted && !hasAnyMazdoor" class="text-center text-xs font-semibold text-rose-600">
+        Select a mazdoor for loading or unloading.
+      </p>
+    </div>
+
+    <!-- Footer -->
+    <footer class="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 bg-white px-5 py-3">
+      <div class="text-xs text-slate-500">
+        Customer total
+        <span class="ml-1 text-sm font-bold text-blue-700">{{ customerTotal | number:'1.2-2' }}</span>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" (click)="close()"
+                class="h-9 rounded-lg border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+          Cancel
+        </button>
+        <button type="button" (click)="save()"
+                class="flex h-9 items-center gap-2 rounded-lg bg-emerald-600 px-4 text-xs font-bold text-white shadow-sm hover:bg-emerald-700">
+          <i class="fa-solid fa-check"></i> Save mazdoori
+        </button>
+      </div>
+    </footer>
+  </div>
+</div>

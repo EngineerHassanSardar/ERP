@@ -1,0 +1,102 @@
+<div class="w-full space-y-4 sm:space-y-5 animate-fade-in">
+
+  <!-- HEADER -->
+  <div class="bg-white rounded-2xl shadow-[0_2px_10px_-4px_rgba(0,0,0,0.08)] border border-slate-200/60 p-4 sm:p-5">
+    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200/50 flex items-center justify-center flex-shrink-0">
+          <i class="fa-solid fa-book text-slate-600 text-sm"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">Expense Detail Ledger</h1>
+          <p class="text-[11px] text-slate-500 mt-0.5">Every recorded expense line</p>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button (click)="refresh()"
+                class="h-9 sm:h-8 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-xs font-bold transition-colors">
+          <i class="fa-solid fa-rotate-right mr-1"></i>Refresh
+        </button>
+        <button (click)="printReport()"
+                class="h-9 sm:h-8 px-4 bg-white border border-slate-200 text-slate-600 rounded-md text-xs font-bold hover:bg-slate-50 transition-colors print:hidden">
+          <i class="fa-solid fa-print mr-1"></i>Print
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden">
+    <div class="px-4 sm:px-5 py-3 border-b border-slate-100 bg-slate-50/60 flex justify-between items-center gap-2">
+      <h2 class="text-sm font-bold text-slate-800">Expenses</h2>
+      <span class="text-[10px] font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200 whitespace-nowrap">
+        {{ isLoading ? 'Loading…' : (expenses.length + ' entries') }}
+      </span>
+    </div>
+
+    <!-- SKELETON -->
+    <div *ngIf="isLoading" class="overflow-hidden">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-100 border-b border-slate-200">
+          <tr>
+            <th class="p-3 w-12"></th>
+            <th class="p-3"></th>
+            <th class="p-3"></th>
+            <th class="p-3"></th>
+            <th class="p-3"></th>
+            <th class="p-3"></th>
+            <th class="p-3"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr *ngFor="let s of [1,2,3,4,5]" class="animate-pulse">
+            <td class="p-3"><div class="h-3 w-6 bg-slate-200 rounded"></div></td>
+            <td class="p-3"><div class="h-3 w-32 bg-slate-200 rounded"></div></td>
+            <td class="p-3"><div class="ml-auto h-3 w-16 bg-slate-200 rounded"></div></td>
+            <td class="p-3"><div class="h-3 w-20 bg-slate-200 rounded"></div></td>
+            <td class="p-3"><div class="h-3 w-14 bg-slate-200 rounded"></div></td>
+            <td class="p-3"><div class="h-3 w-20 bg-slate-200 rounded"></div></td>
+            <td class="p-3"><div class="h-3 w-24 bg-slate-200 rounded"></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="!isLoading" class="overflow-x-auto custom-scrollbar">
+      <table class="w-full min-w-[720px] text-left text-xs">
+        <thead class="bg-slate-100 text-slate-600 text-[10px] uppercase tracking-wider border-b border-slate-200">
+          <tr>
+            <th class="p-3 font-bold w-12">ID</th>
+            <th class="p-3 font-bold">Description</th>
+            <th class="p-3 font-bold text-right">Amount</th>
+            <th class="p-3 font-bold">Date</th>
+            <th class="p-3 font-bold">Time</th>
+            <th class="p-3 font-bold">Given By</th>
+            <th class="p-3 font-bold">Other Details</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr *ngFor="let e of expenses" class="hover:bg-slate-50/50">
+            <td class="p-3 text-slate-500">{{ e.id }}</td>
+            <td class="p-3 font-semibold text-slate-800">{{ e.description }}</td>
+            <td class="p-3 text-right tabular-nums text-slate-700 whitespace-nowrap">Rs {{ e.amount | number:'1.2-2' }}</td>
+            <td class="p-3 text-slate-500 whitespace-nowrap">{{ e.date }}</td>
+            <td class="p-3 text-slate-500 whitespace-nowrap">{{ e.time }}</td>
+            <td class="p-3 text-slate-500">{{ e.givenBy }}</td>
+            <td class="p-3 text-slate-400">{{ e.otherDetails || '-' }}</td>
+          </tr>
+          <tr *ngIf="expenses.length === 0">
+            <td colspan="7" class="p-10 text-center text-slate-400 text-xs">No expenses recorded.</td>
+          </tr>
+        </tbody>
+        <tfoot class="bg-slate-50 font-bold border-t-2 border-slate-300">
+          <tr>
+            <td class="p-3" colspan="2">Total</td>
+            <td class="p-3 text-right tabular-nums whitespace-nowrap">Rs {{ total | number:'1.2-2' }}</td>
+            <td colspan="4"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>

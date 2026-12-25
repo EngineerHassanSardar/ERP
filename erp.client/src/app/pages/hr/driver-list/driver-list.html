@@ -1,0 +1,70 @@
+<div class="bg-white border border-slate-300 rounded-lg shadow-sm flex flex-col h-full min-h-0 w-full">
+
+  <!-- Header -->
+  <div class="p-3 border-b border-slate-200 flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:items-center bg-slate-50 shrink-0">
+    <div class="flex flex-wrap gap-2">
+      <button class="px-3 py-1.5 bg-blue-100 border border-blue-300 text-blue-800 text-xs font-bold rounded hover:bg-blue-200 whitespace-nowrap">Generate Excel File</button>
+      <button class="px-3 py-1.5 bg-blue-100 border border-blue-300 text-blue-800 text-xs font-bold rounded hover:bg-blue-200 whitespace-nowrap">Print Complete Records</button>
+      <button class="px-3 py-1.5 bg-blue-100 border border-blue-300 text-blue-800 text-xs font-bold rounded hover:bg-blue-200 whitespace-nowrap">Print Selected Record</button>
+    </div>
+
+    <div class="flex-1 flex sm:justify-end items-center gap-2">
+      <label class="text-xs font-bold text-slate-700 whitespace-nowrap">Select</label>
+      <input type="text" [(ngModel)]="searchQuery" placeholder="Search..."
+             class="h-9 sm:h-8 w-full sm:w-64 border border-slate-300 rounded px-2 text-sm outline-none bg-white focus:border-blue-500">
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="flex-1 min-h-0 overflow-auto custom-scrollbar">
+    <table class="w-full min-w-[900px] text-left text-xs whitespace-nowrap">
+      <thead class="bg-blue-600 text-white sticky top-0 z-10">
+        <tr>
+          <th class="p-2 border-r border-blue-500 w-12 text-center">S.No</th>
+          <th class="p-2 border-r border-blue-500">Id</th>
+          <th class="p-2 border-r border-blue-500">DriverName</th>
+          <th class="p-2 border-r border-blue-500 text-right">RemainingBalance</th>
+          <th class="p-2 border-r border-blue-500 text-right">TotalActualKaraya</th>
+          <th class="p-2 border-r border-blue-500 text-right">PaymentReceived</th>
+          <th class="p-2 border-r border-blue-500 text-right">Paid_Amount</th>
+          <th class="p-2 border-r border-blue-500 text-right">Discounts</th>
+        </tr>
+      </thead>
+
+      <tbody class="bg-emerald-100 font-bold text-emerald-900 border-b border-emerald-300">
+        <tr>
+          <td class="p-2 text-center" colspan="2">Total {{ filteredDrivers.length }}</td>
+          <td class="p-2 text-right">-</td>
+          <td class="p-2 text-right">{{ totalBalance | number:'1.2-2' }}</td>
+          <td class="p-2 text-right">{{ totalKaraya | number:'1.2-2' }}</td>
+          <td class="p-2 text-right">{{ totalPayment | number:'1.2-2' }}</td>
+          <td class="p-2 text-right">{{ totalPaid | number:'1.2-2' }}</td>
+          <td class="p-2 text-right">{{ totalDiscount | number:'1.2-2' }}</td>
+        </tr>
+      </tbody>
+
+      <tbody class="divide-y divide-slate-100">
+        <tr *ngFor="let d of filteredDrivers; let i = index" (click)="makePayment(d)" class="hover:bg-blue-50 cursor-pointer">
+          <td class="p-2 text-center text-slate-500">{{ i + 1 }}</td>
+          <td class="p-2">{{ d.id }}</td>
+          <td class="p-2 font-semibold text-blue-700">{{ d.name }}</td>
+          <td class="p-2 text-right font-bold" [ngClass]="d.remainingBalance < 0 ? 'text-rose-600' : 'text-slate-800'">
+            {{ d.remainingBalance | number:'1.2-2' }}
+          </td>
+          <td class="p-2 text-right text-slate-800">{{ d.totalActualKaraya | number:'1.2-2' }}</td>
+          <td class="p-2 text-right text-slate-600">{{ d.paymentReceived | number:'1.2-2' }}</td>
+          <td class="p-2 text-right text-slate-800">{{ d.paidAmount | number:'1.2-2' }}</td>
+          <td class="p-2 text-right text-slate-600">{{ d.discounts | number:'1.2-2' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Bottom Actions -->
+  <div class="p-3 border-t border-slate-200 bg-slate-50 flex flex-wrap justify-center gap-2 shrink-0">
+    <button class="px-4 sm:px-6 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-bold rounded hover:bg-slate-100 shadow-sm">Payment</button>
+    <button class="px-4 sm:px-6 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-bold rounded hover:bg-slate-100 shadow-sm">Payment Details</button>
+    <button class="px-4 sm:px-6 py-2 bg-rose-50 border border-rose-300 text-rose-700 text-xs font-bold rounded hover:bg-rose-100 shadow-sm">Delete</button>
+    <button class="px-4 sm:px-6 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-bold rounded hover:bg-slate-100 shadow-sm">Cancel</button>
+  </div>
+</div>

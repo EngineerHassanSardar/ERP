@@ -1,0 +1,36 @@
+<div *ngIf="isOpen" class="fixed top-24 right-6 z-[200] animate-slide-in">
+
+  <div class="flex items-center gap-3 p-4 rounded-xl shadow-2xl border bg-white min-w-[320px] max-w-md"
+       [ngClass]="{
+         'border-emerald-200': type === 'success',
+         'border-rose-200': type === 'error',
+         'border-amber-200': type === 'warning'
+       }">
+
+    <!-- Icon -->
+    <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
+         [ngClass]="{
+           'bg-emerald-100 text-emerald-600': type === 'success',
+           'bg-rose-100 text-rose-600': type === 'error',
+           'bg-amber-100 text-amber-600': type === 'warning'
+         }">
+      <i class="fa-solid text-lg"
+         [ngClass]="{
+           'fa-check': type === 'success',
+           'fa-xmark': type === 'error',
+           'fa-triangle-exclamation': type === 'warning'
+         }"></i>
+    </div>
+
+    <!-- Message -->
+    <div class="flex-1">
+      <p class="text-sm font-bold text-slate-800 capitalize">{{ type }}</p>
+      <p class="text-sm text-slate-500">{{ message }}</p>
+    </div>
+
+    <!-- Close Button -->
+    <button (click)="close()" class="text-slate-400 hover:text-slate-600">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+</div>
