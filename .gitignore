@@ -2,3 +2,7 @@ portfolio/
 .vs/
 node_modules/
 all_code.txt
+ERP.Server/bin/
+ERP.Server/obj/
+ERP.Server/bin/
+ERP.Server/obj/
