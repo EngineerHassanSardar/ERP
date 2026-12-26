@@ -53,10 +53,15 @@ import { TotalStockComponent } from './pages/reports/total-stock/total-stock';
 import { SubProjectStockComponent } from './pages/reports/sub-project-stock/sub-project-stock';
 import { CustomerSaleReportComponent } from './pages/reports/customer-sale-report/customer-sale-report';
 
+// Expenses
+import { ExpensesComponent } from './pages/expenses/expenses';
+// Settings
+import { SettingsComponent } from './pages/settings/settings';
+
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
-  
+
   // CORE APP
   { path: 'dashboard', component: DashboardComponent },
   { path: 'pos', component: PosTerminalComponent },
@@ -94,7 +99,6 @@ export const routes: Routes = [
   { path: 'hr/booking-history', component: BookingHistoryComponent },
   { path: 'hr/customer-details', component: CustomerDetailsComponent },
 
-
   // REPORTS
   { path: 'reports/expenses-period', component: ExpensesPeriodComponent },
   { path: 'reports/expenses-each-day', component: ExpensesEachDayComponent },
@@ -107,5 +111,12 @@ export const routes: Routes = [
   { path: 'reports/sale-details', component: SaleDetailsComponent },
   { path: 'reports/customer-sale-report', component: CustomerSaleReportComponent },
 
+  // EXPENSES
+  { path: 'expenses', component: ExpensesComponent },
+
+  // SETTINGS
+  { path: 'settings', component: SettingsComponent },
+
+  // WILDCARD — ALWAYS LAST
   { path: '**', redirectTo: 'dashboard' }
 ];

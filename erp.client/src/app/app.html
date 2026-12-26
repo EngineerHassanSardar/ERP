@@ -170,6 +170,26 @@
         </div>
       </div>
 
+      <!-- EXPENSES -->
+      <a routerLink="/expenses" routerLinkActive="bg-slate-800/80 text-white shadow-sm"
+         class="w-full flex items-center py-2 text-sm font-medium hover:bg-slate-800/50 hover:text-white transition-all rounded-lg cursor-pointer"
+         [ngClass]="isSidebarCollapsed ? 'justify-center' : 'px-3'">
+        <div class="w-6 h-6 flex items-center justify-center flex-shrink-0">
+          <i class="fa-solid fa-wallet text-slate-500"></i>
+        </div>
+        <span *ngIf="!isSidebarCollapsed" class="ml-2 whitespace-nowrap">Expenses</span>
+      </a>
+      
+      <!-- SETTINGS (top-level) -->
+      <a routerLink="/settings" routerLinkActive="bg-slate-800/80 text-white shadow-sm"
+         class="w-full flex items-center py-2 text-sm font-medium hover:bg-slate-800/50 hover:text-white transition-all rounded-lg cursor-pointer"
+         [ngClass]="isSidebarCollapsed ? 'justify-center' : 'px-3'">
+        <div class="w-6 h-6 flex items-center justify-center flex-shrink-0">
+          <i class="fa-solid fa-gear text-slate-500"></i>
+        </div>
+        <span *ngIf="!isSidebarCollapsed" class="ml-2 whitespace-nowrap">Settings</span>
+      </a>
+
     </nav>
 
     <!-- User Profile -->

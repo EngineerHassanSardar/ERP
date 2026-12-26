@@ -37,7 +37,11 @@ input[type='number'] {
   -moz-appearance: textfield;
 }
 
-/* Stack cleanly below lg, allow outer main scroll if tall */
+/* Make it clear which row is being edited */
+tr.editing-row {
+  box-shadow: inset 3px 0 0 #2563eb;
+}
+
 @media (max-width: 1023px) {
   .pos-page {
     height: auto;

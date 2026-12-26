@@ -1,0 +1,284 @@
+<div class="flex h-full min-h-0 w-full flex-col overflow-hidden bg-slate-100 text-slate-800">
+
+  <!-- HEADER -->
+  <header class="shrink-0 border-b border-slate-200 bg-white px-3 py-3 sm:px-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-100 bg-amber-50 text-amber-600">
+          <i class="fa-solid fa-wallet"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-slate-900">Expenses</h1>
+          <p class="text-xs text-slate-500">Record salaries, rent, utilities, fuel & more</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <input type="date" [(ngModel)]="filterDate" (change)="applyFilters()"
+               class="h-9 rounded-lg border border-slate-300 bg-white px-2 text-xs outline-none focus:border-blue-500">
+        <select [(ngModel)]="filterCategory" (change)="applyFilters()"
+                class="h-9 rounded-lg border border-slate-300 bg-white px-2 text-xs outline-none focus:border-blue-500">
+          <option value="">All categories</option>
+          <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+        </select>
+        <button type="button" (click)="clearFilters()"
+                class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+          <i class="fa-solid fa-filter-circle-xmark mr-1"></i> Clear filters
+        </button>
+        <button type="button" (click)="resetForm()"
+                class="h-9 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-semibold text-rose-600 hover:bg-rose-100">
+          <i class="fa-solid fa-eraser mr-1"></i> Clear form
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SCROLL AREA -->
+  <main class="min-h-0 flex-1 space-y-4 overflow-y-auto p-3 sm:p-4 custom-scrollbar">
+
+    <!-- STEP 1: EXPENSE FORM -->
+    <section class="rounded-xl border border-slate-200 bg-white">
+      <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+          <span class="mr-1 rounded-full bg-blue-600 px-2 py-0.5 text-white">1</span> Expense
+        </h2>
+        <span class="text-[11px] text-slate-400">Fields marked * are required</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-6">
+        <div>
+          <label class="mb-1 block text-[11px] font-semibold text-slate-500">
+            Date <span class="text-rose-500">*</span>
+          </label>
+          <input type="date" [(ngModel)]="form.date"
+                 class="h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+        </div>
+
+        <div>
+          <label class="mb-1 block text-[11px] font-semibold text-slate-500">
+            Category <span class="text-rose-500">*</span>
+          </label>
+          <select [(ngModel)]="form.category"
+                  class="h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+            <option value="">Select category</option>
+            <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="mb-1 block text-[11px] font-semibold text-slate-500">
+            Amount <span class="text-rose-500">*</span>
+          </label>
+          <input type="number" min="0" [(ngModel)]="form.amount"
+                 placeholder="0"
+                 class="h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-right text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+        </div>
+
+        <div>
+          <label class="mb-1 block text-[11px] font-semibold text-slate-500">Paid Via</label>
+          <select [(ngModel)]="form.paidVia"
+                  class="h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+            <option>Cash</option>
+            <option>Bank</option>
+            <option>Cheque</option>
+            <option>Online</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="mb-1 block text-[11px] font-semibold text-slate-500">Given By</label>
+          <input type="text" [(ngModel)]="form.givenBy" placeholder="Employee name"
+                 class="h-10 w-full rounded-lg border border-slate-300 px-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+        </div>
+
+        <div class="col-span-2 sm:col-span-3 lg:col-span-6">
+          <label class="mb-1 block text-[11px] font-semibold text-slate-500">
+            Description <span class="text-rose-500">*</span>
+          </label>
+          <input type="text" [(ngModel)]="form.description" placeholder="e.g. Mazdoor salary week 47"
+                 class="h-10 w-full rounded-lg border border-slate-300 px-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+        </div>
+
+        <div class="col-span-2 sm:col-span-3 lg:col-span-6">
+          <label class="mb-1 block text-[11px] font-semibold text-slate-500">Other Details</label>
+          <input type="text" [(ngModel)]="form.otherDetails" placeholder="Any note, bill no, reference..."
+                 class="h-10 w-full rounded-lg border border-slate-300 px-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+        </div>
+      </div>
+
+      <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 border-t border-slate-100 px-4 py-3">
+        <button type="button" (click)="resetForm()"
+                class="h-10 rounded-lg border border-slate-300 bg-white px-5 text-xs font-bold text-slate-700 hover:bg-slate-50 w-full sm:w-auto">
+          Cancel
+        </button>
+        <button type="button" (click)="addExpense()"
+                class="h-10 rounded-lg bg-blue-600 px-5 text-xs font-bold text-white hover:bg-blue-700 w-full sm:w-auto">
+          <i class="fa-solid fa-check mr-1"></i> Save Expense
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 2: EXPENSE LIST -->
+    <section class="rounded-xl border border-slate-200 bg-white">
+      <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+          <span class="mr-1 rounded-full bg-blue-600 px-2 py-0.5 text-white">2</span> Expense List
+        </h2>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] text-slate-400">Click ✏️ to edit a row</span>
+          <span class="text-[10px] font-bold text-slate-500 bg-slate-50 px-2 py-0.5 rounded-full border border-slate-200 whitespace-nowrap">
+            {{ isLoading ? 'Loading…' : (filteredExpenses.length + ' entries') }}
+          </span>
+        </div>
+      </div>
+
+      <!-- SKELETON -->
+      <div *ngIf="isLoading" class="p-4 space-y-2 animate-pulse">
+        <div *ngFor="let s of [1,2,3,4]" class="h-10 bg-slate-100 rounded"></div>
+      </div>
+
+      <!-- TABLE -->
+      <div *ngIf="!isLoading" class="overflow-x-auto custom-scrollbar">
+        <table class="w-full min-w-[900px] border-collapse text-left text-xs">
+          <thead class="bg-slate-800 text-slate-100">
+            <tr>
+              <th class="p-3 w-10 border-r border-slate-700 text-center">#</th>
+              <th class="p-3 border-r border-slate-700 min-w-[110px]">Date</th>
+              <th class="p-3 border-r border-slate-700 min-w-[120px]">Category</th>
+              <th class="p-3 border-r border-slate-700 min-w-[220px]">Description</th>
+              <th class="p-3 border-r border-slate-700 min-w-[110px] text-right">Amount</th>
+              <th class="p-3 border-r border-slate-700 min-w-[130px]">Given By</th>
+              <th class="p-3 border-r border-slate-700 min-w-[100px]">Paid Via</th>
+              <th class="p-3 border-r border-slate-700 min-w-[150px]">Other Details</th>
+              <th class="p-3 w-24 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+
+            <tr *ngFor="let e of filteredExpenses; let i = index"
+                class="hover:bg-slate-50"
+                [ngClass]="editingId === e.id ? 'bg-blue-50/60' : ''">
+
+              <!-- EDIT MODE -->
+              <ng-container *ngIf="editingId === e.id; else displayMode">
+                <td class="p-2 text-center font-bold">{{ e.id }}</td>
+                <td class="p-1 border-r"><input data-nav type="date" [(ngModel)]="e.date" (keydown.enter)="focusNext($event)" class="h-8 w-full rounded border px-2 text-xs" /></td>
+                <td class="p-1 border-r">
+                  <select data-nav [(ngModel)]="e.category" (keydown.enter)="focusNext($event)" class="h-8 w-full rounded border px-2 text-xs">
+                    <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+                  </select>
+                </td>
+                <td class="p-1 border-r"><input data-nav [(ngModel)]="e.description" (keydown.enter)="focusNext($event)" class="h-8 w-full rounded border px-2 text-xs" /></td>
+                <td class="p-1 border-r"><input data-nav type="number" min="0" [(ngModel)]="e.amount" (keydown.enter)="focusNext($event)" class="h-8 w-full rounded border px-2 text-right text-xs" /></td>
+                <td class="p-1 border-r"><input data-nav [(ngModel)]="e.givenBy" (keydown.enter)="focusNext($event)" class="h-8 w-full rounded border px-2 text-xs" /></td>
+                <td class="p-1 border-r">
+                  <select data-nav [(ngModel)]="e.paidVia" (keydown.enter)="focusNext($event)" class="h-8 w-full rounded border px-2 text-xs">
+                    <option>Cash</option>
+                    <option>Bank</option>
+                    <option>Cheque</option>
+                    <option>Online</option>
+                  </select>
+                </td>
+                <td class="p-1 border-r"><input data-nav [(ngModel)]="e.otherDetails" (keydown.enter)="onLastEnter($event)" class="h-8 w-full rounded border px-2 text-xs" /></td>
+                <td class="p-1">
+                  <div class="flex justify-center gap-1">
+                    <button (click)="saveEdit(e)" class="h-8 w-8 rounded bg-blue-600 text-white hover:bg-blue-700"><i class="fa-solid fa-check text-[10px]"></i></button>
+                    <button (click)="cancelEdit()" class="h-8 w-8 rounded bg-slate-200 text-slate-700 hover:bg-slate-300"><i class="fa-solid fa-xmark text-[10px]"></i></button>
+                  </div>
+                </td>
+              </ng-container>
+
+              <!-- DISPLAY MODE -->
+              <ng-template #displayMode>
+                <td class="p-3 text-center text-slate-400">{{ i + 1 }}</td>
+                <td class="p-3 text-slate-600 whitespace-nowrap">{{ e.date }}</td>
+                <td class="p-3">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap"
+                        [ngClass]="categoryClass(e.category)">{{ e.category }}</span>
+                </td>
+                <td class="p-3 font-semibold text-slate-800">{{ e.description }}</td>
+                <td class="p-3 text-right font-bold tabular-nums text-slate-800 whitespace-nowrap">Rs {{ e.amount | number:'1.2-2' }}</td>
+                <td class="p-3 text-slate-600">{{ e.givenBy || '-' }}</td>
+                <td class="p-3 text-slate-500">{{ e.paidVia }}</td>
+                <td class="p-3 text-slate-500">{{ e.otherDetails || '-' }}</td>
+                <td class="p-3 text-center">
+                  <div class="flex justify-center gap-1">
+                    <button (click)="toggleRow(e)" title="Edit"
+                            class="h-7 w-7 rounded text-slate-500 hover:bg-blue-50 hover:text-blue-600">
+                      <i class="fa-solid fa-pen text-[10px]"></i>
+                    </button>
+                    <button (click)="promptDelete(e.id)" title="Delete"
+                            class="h-7 w-7 rounded text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+                      <i class="fa-solid fa-trash-can text-[10px]"></i>
+                    </button>
+                  </div>
+                </td>
+              </ng-template>
+            </tr>
+
+            <tr *ngIf="filteredExpenses.length === 0">
+              <td colspan="9" class="p-10 text-center text-slate-400">
+                <i class="fa-solid fa-wallet text-2xl text-slate-300 block mb-2"></i>
+                No expenses match the current filters.
+              </td>
+            </tr>
+          </tbody>
+
+          <!-- TOTAL ROW -->
+          <tfoot class="bg-emerald-100 text-emerald-900 font-bold border-t-2 border-emerald-300">
+            <tr>
+              <td colspan="4" class="p-3 text-right">Total shown:</td>
+              <td class="p-3 text-right tabular-nums">Rs {{ filteredTotal | number:'1.2-2' }}</td>
+              <td colspan="4"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- STEP 3: SUMMARY -->
+    <section class="rounded-xl border border-slate-200 bg-white p-4">
+      <h2 class="mb-3 text-xs font-bold uppercase tracking-wider text-slate-700">
+        <span class="mr-1 rounded-full bg-blue-600 px-2 py-0.5 text-white">3</span> Summary
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+          <p class="text-[10px] font-bold text-slate-400 uppercase">This Month</p>
+          <p class="text-lg font-bold text-slate-800 tabular-nums mt-0.5">Rs {{ monthTotal | number:'1.2-2' }}</p>
+        </div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+          <p class="text-[10px] font-bold text-slate-400 uppercase">Today</p>
+          <p class="text-lg font-bold text-emerald-600 tabular-nums mt-0.5">Rs {{ todayTotal | number:'1.2-2' }}</p>
+        </div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+          <p class="text-[10px] font-bold text-slate-400 uppercase">Top Category</p>
+          <p class="text-lg font-bold text-slate-800 truncate mt-0.5">{{ topCategory }}</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="shrink-0 border-t border-slate-200 bg-white px-3 py-3 sm:px-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-1 text-xs text-slate-500">
+        <span>Entries: <strong class="text-slate-800">{{ expenses.length }}</strong></span>
+        <span>Total: <strong class="text-base text-slate-900">Rs {{ totalExpenses | number:'1.2-2' }}</strong></span>
+        <span>Today: <strong class="text-base text-emerald-600">Rs {{ todayTotal | number:'1.2-2' }}</strong></span>
+      </div>
+      <button type="button" (click)="resetForm()"
+              class="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-6 text-xs font-bold text-white hover:bg-blue-700">
+        <i class="fa-solid fa-rotate-right"></i> Reset
+      </button>
+    </div>
+  </footer>
+
+  <!-- POPUP + CONFIRM -->
+  <app-popup [isOpen]="showPopup" [message]="popupMessage" [type]="popupType" (closed)="showPopup = false"></app-popup>
+  <app-confirm-modal [isOpen]="isDeleteModalOpen" title="Delete Expense?"
+                     message="Are you sure you want to delete this expense?"
+                     confirmText="Yes, Delete" cancelText="Cancel" [isDanger]="true"
+                     (confirmed)="confirmDelete()" (cancelled)="cancelDelete()"></app-confirm-modal>
+</div>

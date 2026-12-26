@@ -1,0 +1,410 @@
+<div class="flex h-full min-h-0 w-full flex-col overflow-hidden bg-slate-100 text-slate-800">
+
+  <!-- HEADER -->
+  <header class="shrink-0 border-b border-slate-200 bg-white px-3 py-3 sm:px-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600">
+          <i class="fa-solid fa-gear"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-slate-900">Settings</h1>
+          <p class="text-xs text-slate-500">Configure company, print, payments, tax, and system preferences</p>
+        </div>
+      </div>
+      <button (click)="promptResetAll()"
+              class="h-9 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-semibold text-rose-600 hover:bg-rose-100">
+        <i class="fa-solid fa-rotate-left mr-1"></i> Reset all
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="min-h-0 flex-1 overflow-hidden p-3 sm:p-4">
+    <div class="grid h-full min-h-0 grid-cols-1 gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
+
+      <!-- TABS -->
+      <aside class="flex flex-row lg:flex-col gap-1 overflow-x-auto lg:overflow-y-auto custom-scrollbar rounded-xl border border-slate-200 bg-white p-2 shrink-0 lg:h-full">
+        <button *ngFor="let t of tabs"
+                (click)="activeTab = t.id"
+                [ngClass]="activeTab === t.id ? 'bg-blue-50 text-blue-700 border-blue-100' : 'text-slate-600 hover:bg-slate-50 border-transparent'"
+                class="flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold whitespace-nowrap transition-colors">
+          <i class="fa-solid" [ngClass]="t.icon"></i>
+          <span>{{ t.label }}</span>
+        </button>
+      </aside>
+
+      <!-- FORM AREA -->
+      <section class="min-h-0 overflow-y-auto custom-scrollbar rounded-xl border border-slate-200 bg-white">
+
+        <div *ngIf="isLoading" class="p-5 space-y-3 animate-pulse">
+          <div class="h-4 w-40 bg-slate-200 rounded"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="h-10 bg-slate-100 rounded"></div>
+            <div class="h-10 bg-slate-100 rounded"></div>
+            <div class="h-10 bg-slate-100 rounded"></div>
+            <div class="h-10 bg-slate-100 rounded"></div>
+          </div>
+          <div class="h-10 w-32 bg-slate-100 rounded"></div>
+        </div>
+
+        <ng-container *ngIf="!isLoading">
+
+          <!-- COMPANY -->
+          <div *ngIf="activeTab === 'company'" class="p-5">
+            <h2 class="mb-1 text-sm font-bold text-slate-900">Company / Business</h2>
+            <p class="mb-4 text-xs text-slate-500">Shown on invoices, reports, and printed documents.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Company Name</label>
+                <input [(ngModel)]="company.name" class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Logo Text</label>
+                <input [(ngModel)]="company.logoText" maxlength="3" class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Address</label>
+                <input [(ngModel)]="company.address" class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Phone</label>
+                <input [(ngModel)]="company.phone" class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Email</label>
+                <input type="email" [(ngModel)]="company.email" class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">GST / NTN</label>
+                <input [(ngModel)]="company.taxId" class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Invoice Header</label>
+                <input [(ngModel)]="company.invoiceHeader" class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Invoice Footer</label>
+                <textarea rows="2" [(ngModel)]="company.invoiceFooter" class="w-full rounded-lg border border-slate-300 p-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 resize-none"></textarea>
+              </div>
+            </div>
+            <div class="mt-5 flex justify-end">
+              <button (click)="save('company')" class="h-10 rounded-lg bg-blue-600 px-5 text-xs font-bold text-white hover:bg-blue-700">
+                <i class="fa-solid fa-check mr-1"></i> Save Company
+              </button>
+            </div>
+          </div>
+
+          <!-- BRANCHES -->
+          <div *ngIf="activeTab === 'branches'" class="p-5">
+            <h2 class="mb-1 text-sm font-bold text-slate-900">Branches / Locations</h2>
+            <p class="mb-4 text-xs text-slate-500">Shops, godowns, and offices used across the system.</p>
+
+            <div class="overflow-x-auto custom-scrollbar">
+              <table class="w-full min-w-[620px] text-left text-xs">
+                <thead class="bg-slate-800 text-slate-100">
+                  <tr>
+                    <th class="p-2 border-r border-slate-700 w-12">#</th>
+                    <th class="p-2 border-r border-slate-700">Name</th>
+                    <th class="p-2 border-r border-slate-700 w-28">Type</th>
+                    <th class="p-2 border-r border-slate-700">Address</th>
+                    <th class="p-2 border-r border-slate-700 w-24 text-center">Default</th>
+                    <th class="p-2 w-16 text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr *ngFor="let b of branches; let i = index" class="hover:bg-slate-50">
+                    <td class="p-2 text-slate-400 text-center">{{ i + 1 }}</td>
+                    <td class="p-1"><input [(ngModel)]="b.name" class="h-8 w-full rounded border border-slate-300 px-2 text-xs outline-none focus:border-blue-500" /></td>
+                    <td class="p-1">
+                      <select [(ngModel)]="b.type" class="h-8 w-full rounded border border-slate-300 px-2 text-xs bg-white outline-none focus:border-blue-500">
+                        <option>Shop</option>
+                        <option>Godown</option>
+                        <option>Office</option>
+                      </select>
+                    </td>
+                    <td class="p-1"><input [(ngModel)]="b.address" class="h-8 w-full rounded border border-slate-300 px-2 text-xs outline-none focus:border-blue-500" /></td>
+                    <td class="p-2 text-center">
+                      <input type="radio" name="defaultBranch" [checked]="b.isDefault" (change)="setDefaultBranch(b.id)" />
+                    </td>
+                    <td class="p-2 text-center">
+                      <button (click)="removeBranch(b.id)" title="Delete" class="h-7 w-7 rounded text-rose-500 hover:bg-rose-50">
+                        <i class="fa-solid fa-trash-can text-[10px]"></i>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr *ngIf="!branches.length"><td colspan="6" class="p-6 text-center text-slate-400">No branches added yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="mt-3 flex gap-2">
+              <button (click)="addBranch()" class="h-9 rounded-lg border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                <i class="fa-solid fa-plus mr-1"></i> Add Branch
+              </button>
+              <button (click)="save('branches')" class="h-9 rounded-lg bg-blue-600 px-5 text-xs font-bold text-white hover:bg-blue-700">
+                <i class="fa-solid fa-check mr-1"></i> Save Branches
+              </button>
+            </div>
+          </div>
+
+          <!-- USERS & ROLES -->
+          <div *ngIf="activeTab === 'users'" class="p-5">
+            <h2 class="mb-1 text-sm font-bold text-slate-900">Users & Roles</h2>
+            <p class="mb-4 text-xs text-slate-500">Default role, password rules, and session timeout.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Default Role (for new users)</label>
+                <select [(ngModel)]="userRoles.defaultRole" class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-blue-500">
+                  <option>Cashier</option>
+                  <option>Manager</option>
+                  <option>Admin</option>
+                  <option>Super Admin</option>
+                </select>
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Session Timeout (minutes)</label>
+                <input type="number" min="5" [(ngModel)]="userRoles.sessionTimeoutMin" class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Min Password Length</label>
+                <input type="number" min="4" [(ngModel)]="userRoles.minPasswordLength" class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500" />
+              </div>
+              <div class="flex items-end gap-4">
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700"><input type="checkbox" [(ngModel)]="userRoles.requireUppercase" class="h-4 w-4" /> Require uppercase</label>
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700"><input type="checkbox" [(ngModel)]="userRoles.requireNumber" class="h-4 w-4" /> Require number</label>
+              </div>
+            </div>
+            <div class="mt-5 flex justify-end">
+              <button (click)="save('userRoles')" class="h-10 rounded-lg bg-blue-600 px-5 text-xs font-bold text-white hover:bg-blue-700">
+                <i class="fa-solid fa-check mr-1"></i> Save Users & Roles
+              </button>
+            </div>
+          </div>
+
+          <!-- PRINT -->
+          <div *ngIf="activeTab === 'print'" class="p-5">
+            <h2 class="mb-1 text-sm font-bold text-slate-900">Print & Invoice</h2>
+            <p class="mb-4 text-xs text-slate-500">Numbering, paper size, and what appears on printed invoices.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Invoice Prefix</label>
+                <input [(ngModel)]="print.invoicePrefix" class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Next Invoice Number</label>
+                <input type="number" min="1" [(ngModel)]="print.nextInvoiceNumber" class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Paper Size</label>
+                <select [(ngModel)]="print.paperSize" class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-blue-500">
+                  <option value="A4">A4</option>
+                  <option value="A5">A5</option>
+                  <option value="Thermal">Thermal</option>
+                </select>
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Copies</label>
+                <input type="number" min="1" max="5" [(ngModel)]="print.printCopies" class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Footer Text</label>
+                <input [(ngModel)]="print.footerText" class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500" />
+              </div>
+              <label class="sm:col-span-2 flex items-center gap-2 text-xs font-semibold text-slate-700">
+                <input type="checkbox" [(ngModel)]="print.showProfitOnPrint" class="h-4 w-4" /> Show profit on printed invoice
+              </label>
+            </div>
+            <div class="mt-5 flex justify-end">
+              <button (click)="save('print')" class="h-10 rounded-lg bg-blue-600 px-5 text-xs font-bold text-white hover:bg-blue-700">
+                <i class="fa-solid fa-check mr-1"></i> Save Print
+              </button>
+            </div>
+          </div>
+
+          <!-- CATEGORIES & UNITS -->
+          <div *ngIf="activeTab === 'categories'" class="p-5">
+            <h2 class="mb-1 text-sm font-bold text-slate-900">Categories & Units</h2>
+            <p class="mb-4 text-xs text-slate-500">Lists used across inventory, purchases, and reports.</p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div>
+                <h3 class="mb-2 text-xs font-bold uppercase text-slate-700">Product Categories</h3>
+                <div class="flex flex-wrap gap-1.5 mb-3">
+                  <span *ngFor="let c of categoriesUnits.categories; let i = index"
+                        class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 pl-3 pr-1 py-0.5 text-[11px] font-semibold text-slate-700">
+                    {{ c }}
+                    <button (click)="removeCategory(i)" class="h-4 w-4 rounded-full text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+                      <i class="fa-solid fa-xmark text-[9px]"></i>
+                    </button>
+                  </span>
+                </div>
+                <div class="flex gap-2">
+                  <input [(ngModel)]="newCategory" (keydown.enter)="addCategory()" placeholder="Add category..."
+                         class="h-9 flex-1 rounded-lg border border-slate-300 px-3 text-xs outline-none focus:border-blue-500" />
+                  <button (click)="addCategory()" class="h-9 rounded-lg bg-blue-600 px-4 text-xs font-bold text-white hover:bg-blue-700">Add</button>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="mb-2 text-xs font-bold uppercase text-slate-700">Units</h3>
+                <div class="flex flex-wrap gap-1.5 mb-3">
+                  <span *ngFor="let u of categoriesUnits.units; let i = index"
+                        class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 pl-3 pr-1 py-0.5 text-[11px] font-semibold text-slate-700">
+                    {{ u }}
+                    <button (click)="removeUnit(i)" class="h-4 w-4 rounded-full text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+                      <i class="fa-solid fa-xmark text-[9px]"></i>
+                    </button>
+                  </span>
+                </div>
+                <div class="flex gap-2">
+                  <input [(ngModel)]="newUnit" (keydown.enter)="addUnit()" placeholder="Add unit (KG, Piece, Bag)..."
+                         class="h-9 flex-1 rounded-lg border border-slate-300 px-3 text-xs outline-none focus:border-blue-500" />
+                  <button (click)="addUnit()" class="h-9 rounded-lg bg-blue-600 px-4 text-xs font-bold text-white hover:bg-blue-700">Add</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-5 flex justify-end">
+              <button (click)="save('categoriesUnits')" class="h-10 rounded-lg bg-blue-600 px-5 text-xs font-bold text-white hover:bg-blue-700">
+                <i class="fa-solid fa-check mr-1"></i> Save Categories & Units
+              </button>
+            </div>
+          </div>
+
+          <!-- PAYMENT -->
+          <div *ngIf="activeTab === 'payment'" class="p-5">
+            <h2 class="mb-1 text-sm font-bold text-slate-900">Payment Methods</h2>
+            <p class="mb-4 text-xs text-slate-500">Enable/disable methods, set default, and credit-sale rules.</p>
+            <div class="space-y-2">
+              <div *ngFor="let m of payment.methods" class="flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2">
+                <input type="checkbox" [(ngModel)]="m.enabled" class="h-4 w-4" />
+                <input [(ngModel)]="m.label" class="h-8 flex-1 rounded border border-slate-300 px-2 text-xs outline-none focus:border-blue-500" />
+                <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+                  <input type="radio" name="defaultMethod" [checked]="payment.defaultMethod === m.id" (change)="payment.defaultMethod = m.id" />
+                  Default
+                </label>
+              </div>
+            </div>
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                <input type="checkbox" [(ngModel)]="payment.allowCreditSale" class="h-4 w-4" /> Allow credit sale
+              </label>
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Default Credit Limit</label>
+                <input type="number" min="0" [(ngModel)]="payment.defaultCreditLimit" class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500" />
+              </div>
+            </div>
+            <div class="mt-5 flex justify-end">
+              <button (click)="save('payment')" class="h-10 rounded-lg bg-blue-600 px-5 text-xs font-bold text-white hover:bg-blue-700">
+                <i class="fa-solid fa-check mr-1"></i> Save Payment
+              </button>
+            </div>
+          </div>
+
+          <!-- TAX & CURRENCY -->
+          <div *ngIf="activeTab === 'tax'" class="p-5">
+            <h2 class="mb-1 text-sm font-bold text-slate-900">Tax & Currency</h2>
+            <p class="mb-4 text-xs text-slate-500">Currency symbol, tax label, and tax rate.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Currency Symbol</label>
+                <input [(ngModel)]="taxCurrency.currencySymbol" class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Tax Label</label>
+                <input [(ngModel)]="taxCurrency.taxLabel" class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Tax Rate (%)</label>
+                <input type="number" min="0" max="100" [(ngModel)]="taxCurrency.taxRate" class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500" />
+              </div>
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 sm:items-end sm:pb-2">
+                <input type="checkbox" [(ngModel)]="taxCurrency.taxEnabled" class="h-4 w-4" /> Enable tax on sales & purchases
+              </label>
+            </div>
+            <div class="mt-5 flex justify-end">
+              <button (click)="save('taxCurrency')" class="h-10 rounded-lg bg-blue-600 px-5 text-xs font-bold text-white hover:bg-blue-700">
+                <i class="fa-solid fa-check mr-1"></i> Save Tax & Currency
+              </button>
+            </div>
+          </div>
+
+          <!-- SYSTEM -->
+          <div *ngIf="activeTab === 'system'" class="p-5">
+            <h2 class="mb-1 text-sm font-bold text-slate-900">System</h2>
+            <p class="mb-4 text-xs text-slate-500">Date format, timezone, low-stock threshold, refresh interval.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Date Format</label>
+                <select [(ngModel)]="system.dateFormat" class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-blue-500">
+                  <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                  <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                  <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                </select>
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Timezone</label>
+                <input [(ngModel)]="system.timezone" class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Low Stock Threshold</label>
+                <input type="number" min="0" [(ngModel)]="system.lowStockThreshold" class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Refresh Interval (seconds)</label>
+                <input type="number" min="10" [(ngModel)]="system.refreshIntervalSec" class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500" />
+              </div>
+            </div>
+            <div class="mt-5 flex justify-end">
+              <button (click)="save('system')" class="h-10 rounded-lg bg-blue-600 px-5 text-xs font-bold text-white hover:bg-blue-700">
+                <i class="fa-solid fa-check mr-1"></i> Save System
+              </button>
+            </div>
+          </div>
+
+          <!-- NOTIFICATIONS -->
+          <div *ngIf="activeTab === 'notifications'" class="p-5">
+            <h2 class="mb-1 text-sm font-bold text-slate-900">Notifications</h2>
+            <p class="mb-4 text-xs text-slate-500">Reminder interval and alert toggles.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Reminder Interval (minutes)</label>
+                <input type="number" min="5" [(ngModel)]="notifications.reminderIntervalMin" class="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500" />
+              </div>
+              <div></div>
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                <input type="checkbox" [(ngModel)]="notifications.lowStockAlert" class="h-4 w-4" /> Low-stock alert
+              </label>
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                <input type="checkbox" [(ngModel)]="notifications.expiryAlert" class="h-4 w-4" /> Expiry alert
+              </label>
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                <input type="checkbox" [(ngModel)]="notifications.dailySummary" class="h-4 w-4" /> Daily summary
+              </label>
+            </div>
+            <div class="mt-5 flex justify-end">
+              <button (click)="save('notifications')" class="h-10 rounded-lg bg-blue-600 px-5 text-xs font-bold text-white hover:bg-blue-700">
+                <i class="fa-solid fa-check mr-1"></i> Save Notifications
+              </button>
+            </div>
+          </div>
+
+        </ng-container>
+      </section>
+    </div>
+  </main>
+
+  <!-- Popup -->
+  <app-popup [isOpen]="showPopup" [message]="popupMessage" [type]="popupType" (closed)="showPopup = false"></app-popup>
+
+  <!-- Reset all confirm -->
+  <app-confirm-modal [isOpen]="isResetOpen"
+                     title="Reset all settings?"
+                     message="This will reset every settings section to its default values."
+                     confirmText="Yes, Reset"
+                     cancelText="Cancel"
+                     [isDanger]="true"
+                     (confirmed)="confirmReset()"
+                     (cancelled)="cancelReset()"></app-confirm-modal>
+</div>
