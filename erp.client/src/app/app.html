@@ -170,37 +170,32 @@
         </div>
       </div>
 
-      <!-- EXPENSES -->
-      <a routerLink="/expenses" routerLinkActive="bg-slate-800/80 text-white shadow-sm"
-         class="w-full flex items-center py-2 text-sm font-medium hover:bg-slate-800/50 hover:text-white transition-all rounded-lg cursor-pointer"
-         [ngClass]="isSidebarCollapsed ? 'justify-center' : 'px-3'">
-        <div class="w-6 h-6 flex items-center justify-center flex-shrink-0">
-          <i class="fa-solid fa-wallet text-slate-500"></i>
-        </div>
-        <span *ngIf="!isSidebarCollapsed" class="ml-2 whitespace-nowrap">Expenses</span>
-      </a>
-      
-      <!-- SETTINGS (top-level) -->
-      <a routerLink="/settings" routerLinkActive="bg-slate-800/80 text-white shadow-sm"
-         class="w-full flex items-center py-2 text-sm font-medium hover:bg-slate-800/50 hover:text-white transition-all rounded-lg cursor-pointer"
-         [ngClass]="isSidebarCollapsed ? 'justify-center' : 'px-3'">
-        <div class="w-6 h-6 flex items-center justify-center flex-shrink-0">
-          <i class="fa-solid fa-gear text-slate-500"></i>
-        </div>
-        <span *ngIf="!isSidebarCollapsed" class="ml-2 whitespace-nowrap">Settings</span>
-      </a>
-
     </nav>
 
-    <!-- User Profile -->
+    <!-- User Profile with inline Logout Button -->
     <div class="mt-auto p-3 border-t border-slate-800/50 flex-shrink-0">
-      <div class="flex items-center cursor-pointer hover:bg-slate-800/50 p-2 rounded-xl transition-colors border border-transparent hover:border-slate-700"
-           [ngClass]="isSidebarCollapsed ? 'justify-center' : ''">
-        <img src="https://ui-avatars.com/api/?name=AD&background=1e293b&color=fff" class="w-9 h-9 rounded-full border-2 border-slate-700 flex-shrink-0">
-        <div *ngIf="!isSidebarCollapsed" class="text-left ml-3">
-          <p class="text-sm font-semibold text-white whitespace-nowrap">Admin User</p>
-          <p class="text-xs text-slate-500">Super Admin</p>
+      <div class="flex items-center p-2 rounded-xl transition-colors"
+           [ngClass]="isSidebarCollapsed ? 'justify-center' : 'justify-between'">
+
+        <!-- Left: Avatar + Name -->
+        <div class="flex items-center min-w-0">
+          <img src="https://ui-avatars.com/api/?name=AD&background=1e293b&color=fff"
+               class="w-9 h-9 rounded-full border-2 border-slate-700 flex-shrink-0">
+          <div *ngIf="!isSidebarCollapsed" class="text-left ml-3 min-w-0">
+            <p class="text-sm font-semibold text-white whitespace-nowrap truncate">Admin User</p>
+            <p class="text-xs text-slate-500 whitespace-nowrap">Super Admin</p>
+          </div>
         </div>
+
+        <!-- Right: Red Logout Button with Icon + Text -->
+        <button *ngIf="!isSidebarCollapsed"
+                (click)="logout()"
+                title="Logout"
+                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-red-400 hover:text-white hover:bg-red-600 transition-all flex-shrink-0 ml-2">
+          <i class="fa-solid fa-right-from-bracket text-xs"></i>
+          <span>Logout</span>
+        </button>
+
       </div>
     </div>
   </aside>

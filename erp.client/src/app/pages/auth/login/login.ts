@@ -2,6 +2,7 @@ import { Component, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-login',
@@ -22,7 +23,7 @@ export class LoginComponent implements OnDestroy {
   touched = { email: false, password: false };
 
   private readonly emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  private loginTimer?: ReturnType<typeof setTimeout>;
+  private loginSub?: Subscription;
 
   constructor(private router: Router) {}
 
@@ -62,16 +63,16 @@ export class LoginComponent implements OnDestroy {
 
     this.isLoading = true;
 
-    // TODO: replace with a real auth call; show its failure in errorMessage.
-    this.loginTimer = setTimeout(() => {
+    // ✅ Temporary dummy login — backend ready hone tak
+    setTimeout(() => {
       this.isLoading = false;
       const storage = this.rememberMe ? localStorage : sessionStorage;
-      storage.setItem('token', 'dummy-token');
+      storage.setItem('token', 'dummy-token-' + Date.now());
       this.router.navigate(['/dashboard']);
-    }, 1200);
+    }, 600);
   }
 
   ngOnDestroy(): void {
-    if (this.loginTimer) clearTimeout(this.loginTimer);
+    this.loginSub?.unsubscribe();
   }
 }
