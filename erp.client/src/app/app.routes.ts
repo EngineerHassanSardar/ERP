@@ -10,7 +10,10 @@ import { EstimatorsComponent } from './pages/estimators/estimators.component';
 // POS & Sales
 import { PosTerminalComponent } from './pages/pos/pos-terminal/pos-terminal';
 import { SaleDetailsComponent } from './pages/reports/sale-details/sale-details';
-
+// Expenses
+import { ExpensesComponent } from './pages/expenses/expenses';
+// Settings
+import { SettingsComponent } from './pages/settings/settings';
 // Inventory
 import { AddItemComponent } from './pages/inventory/add-item/add-item';
 import { TotalItemsComponent } from './pages/inventory/total-items/total-items';
@@ -122,6 +125,13 @@ export const routes: Routes = [
   { path: 'reports/sub-project-stock', component: SubProjectStockComponent, canActivate: [authGuard] },
   { path: 'reports/sale-details', component: SaleDetailsComponent, canActivate: [authGuard] },
   { path: 'reports/customer-sale-report', component: CustomerSaleReportComponent, canActivate: [authGuard] },
+    // EXPENSES
+  { path: 'expenses', component: ExpensesComponent },
 
+  // SETTINGS
+  { path: 'settings', component: SettingsComponent },
+
+  // WILDCARD — must be last
+  
   { path: '**', redirectTo: 'dashboard' }
 ];
