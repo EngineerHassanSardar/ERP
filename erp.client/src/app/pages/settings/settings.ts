@@ -23,15 +23,15 @@ export class SettingsComponent implements OnInit {
   searchQuery = '';
 
   tabs: TabDef[] = [
-    { id: 'company',       label: 'Company',           icon: 'fa-building',       group: 'Business' },
-    { id: 'branches',      label: 'Branches',          icon: 'fa-store',          group: 'Business' },
-    { id: 'print',         label: 'Print & Invoice',   icon: 'fa-print',          group: 'Business' },
-    { id: 'tax',           label: 'Tax & Currency',    icon: 'fa-percent',        group: 'Business' },
-    { id: 'users',         label: 'Users & Roles',     icon: 'fa-user-shield',    group: 'Operations' },
-    { id: 'payment',       label: 'Payment Methods',   icon: 'fa-credit-card',    group: 'Operations' },
-    { id: 'categories',    label: 'Categories & Units',icon: 'fa-tags',           group: 'Operations' },
-    { id: 'system',        label: 'System',            icon: 'fa-sliders',        group: 'Operations' },
-    { id: 'notifications', label: 'Notifications',     icon: 'fa-bell',           group: 'Notifications' }
+    { id: 'company',       label: 'Company',            icon: 'fa-building',     group: 'Business' },
+    { id: 'branches',      label: 'Branches',           icon: 'fa-store',        group: 'Business' },
+    { id: 'print',         label: 'Print & Invoice',    icon: 'fa-print',        group: 'Business' },
+    { id: 'tax',           label: 'Tax & Currency',     icon: 'fa-percent',      group: 'Business' },
+    { id: 'users',         label: 'Users & Roles',      icon: 'fa-user-shield',  group: 'Operations' },
+    { id: 'payment',       label: 'Payment Methods',    icon: 'fa-credit-card',  group: 'Operations' },
+    { id: 'categories',    label: 'Categories & Units', icon: 'fa-tags',         group: 'Operations' },
+    { id: 'system',        label: 'System',             icon: 'fa-sliders',      group: 'Operations' },
+    { id: 'notifications', label: 'Notifications',      icon: 'fa-bell',         group: 'Notifications' }
   ];
 
   // Draft copies
@@ -110,6 +110,16 @@ export class SettingsComponent implements OnInit {
   get anyDirty(): boolean {
     return (['company','branches','userRoles','print','categoriesUnits','payment','taxCurrency','system','notifications'] as (keyof AppSettings)[])
       .some(k => this.isDirty(k));
+  }
+
+  // Maps a tab id to its AppSettings key (users → userRoles)
+  tabToSettingKey(tab: TabId): keyof AppSettings {
+    return tab === 'users' ? 'userRoles' : (tab as keyof AppSettings);
+  }
+
+  // Breadcrumb label for the active tab
+  get activeTabLabel(): string {
+    return this.tabs.find(t => t.id === this.activeTab)?.label ?? 'General';
   }
 
   // ---------- SAVE ----------

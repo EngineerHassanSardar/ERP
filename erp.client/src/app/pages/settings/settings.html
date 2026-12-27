@@ -13,7 +13,7 @@
           <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400">
             <span>Settings</span>
             <i class="fa-solid fa-chevron-right text-[8px]"></i>
-            <span class="text-slate-700">{{ (tabs | filterByActive : activeTab)?.label || 'General' }}</span>
+            <span class="text-slate-700">{{ activeTabLabel }}</span>
           </div>
           <h1 class="text-base font-bold text-slate-900 leading-tight">Application Settings</h1>
         </div>
@@ -46,7 +46,7 @@
   <main class="min-h-0 flex-1 overflow-hidden p-3 sm:p-4">
     <div class="grid h-full min-h-0 grid-cols-1 gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
 
-      <!-- LEFT: TABS (grouped + search) -->
+      <!-- LEFT: TABS -->
       <aside class="flex flex-row lg:flex-col gap-2 overflow-x-auto lg:overflow-y-auto custom-scrollbar rounded-xl border border-slate-200 bg-white p-2 shrink-0 lg:h-full">
         <div class="hidden lg:block sticky top-0 bg-white pb-2 -mx-2 px-2 pt-1 z-10">
           <div class="relative">
@@ -72,7 +72,7 @@
                 <i class="fa-solid text-[11px]" [ngClass]="t.icon"></i>
               </span>
               <span>{{ t.label }}</span>
-              <span *ngIf="isDirty(t.id) && activeTab !== t.id"
+              <span *ngIf="isDirty(tabToSettingKey(t.id)) && activeTab !== t.id"
                     class="ml-auto inline-block h-1.5 w-1.5 rounded-full bg-amber-500"></span>
             </button>
           </div>
@@ -215,7 +215,7 @@
                   <button (click)="setDefaultBranch(b.id)" title="Set as default"
                           [ngClass]="b.isDefault ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-white border-slate-300 text-slate-500 hover:bg-slate-50'"
                           class="h-9 rounded-md border px-2 text-[10px] font-bold transition">
-                    <i class="fa-solid" [ngClass]="b.isDefault ? 'fa-star' : 'fa-star'"></i>
+                    <i class="fa-solid fa-star"></i>
                     <span class="hidden sm:inline ml-1">{{ b.isDefault ? 'Default' : 'Set' }}</span>
                   </button>
                   <button (click)="removeBranch(b.id)" title="Delete"
@@ -717,7 +717,7 @@
     </div>
   </main>
 
-  <!-- Discard changes bar (sticky footer) -->
+  <!-- Discard changes bar -->
   <footer *ngIf="anyDirty && !isLoading"
           class="shrink-0 border-t border-slate-200 bg-slate-50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
     <span class="text-xs text-slate-600">
