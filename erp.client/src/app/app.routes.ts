@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, CanActivateFn } from '@angular/router';
 
 // Auth
 import { LoginComponent } from './pages/auth/login/login';
@@ -41,7 +43,6 @@ import { DriverListComponent } from './pages/hr/driver-list/driver-list';
 import { BookingHistoryComponent } from './pages/hr/booking-history/booking-history';
 import { CustomerDetailsComponent } from './pages/hr/customer-details/customer-details';
 
-
 // Reports
 import { ExpensesPeriodComponent } from './pages/reports/expenses-period/expenses-period';
 import { ExpensesEachDayComponent } from './pages/reports/expenses-each-day/expenses-each-day';
@@ -53,70 +54,74 @@ import { TotalStockComponent } from './pages/reports/total-stock/total-stock';
 import { SubProjectStockComponent } from './pages/reports/sub-project-stock/sub-project-stock';
 import { CustomerSaleReportComponent } from './pages/reports/customer-sale-report/customer-sale-report';
 
-// Expenses
-import { ExpensesComponent } from './pages/expenses/expenses';
-// Settings
-import { SettingsComponent } from './pages/settings/settings';
+/* ============================================================
+   AUTH GUARD — token check karta hai
+   ============================================================ */
+export const authGuard: CanActivateFn = () => {
+  const router = inject(Router);
+  const token = localStorage.getItem('token') ?? sessionStorage.getItem('token');
 
+  if (token) return true;
+
+  router.navigate(['/login']);
+  return false;
+};
+
+/* ============================================================
+   ROUTES
+   ============================================================ */
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
 
-  // CORE APP
-  { path: 'dashboard', component: DashboardComponent },
-  { path: 'pos', component: PosTerminalComponent },
-  { path: 'estimators', component: EstimatorsComponent },
+  // CORE APP (protected)
+  { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },
+  { path: 'pos', component: PosTerminalComponent, canActivate: [authGuard] },
+  { path: 'estimators', component: EstimatorsComponent, canActivate: [authGuard] },
 
-  // INVENTORY
-  { path: 'inventory/add-item', component: AddItemComponent },
-  { path: 'inventory/total-items', component: TotalItemsComponent },
-  { path: 'inventory/brands', component: BrandsComponent },
-  { path: 'inventory/sub-brands', component: SubBrandsComponent },
-  { path: 'inventory/item-list-driver', component: ItemListDriverComponent },
-  { path: 'inventory/zero-item-list', component: ZeroItemListComponent },
-  { path: 'inventory/stock-adjustment', component: StockAdjustmentComponent },
-  { path: 'inventory/stock-ledger', component: StockLedgerComponent },
-  { path: 'inventory/items-history', component: ItemsHistoryComponent },
-  { path: 'inventory/brand-wise', component: BrandWiseComponent },
-  { path: 'inventory/sub-brand-wise', component: SubBrandWiseComponent },
+  // INVENTORY (protected)
+  { path: 'inventory/add-item', component: AddItemComponent, canActivate: [authGuard] },
+  { path: 'inventory/total-items', component: TotalItemsComponent, canActivate: [authGuard] },
+  { path: 'inventory/brands', component: BrandsComponent, canActivate: [authGuard] },
+  { path: 'inventory/sub-brands', component: SubBrandsComponent, canActivate: [authGuard] },
+  { path: 'inventory/item-list-driver', component: ItemListDriverComponent, canActivate: [authGuard] },
+  { path: 'inventory/zero-item-list', component: ZeroItemListComponent, canActivate: [authGuard] },
+  { path: 'inventory/stock-adjustment', component: StockAdjustmentComponent, canActivate: [authGuard] },
+  { path: 'inventory/stock-ledger', component: StockLedgerComponent, canActivate: [authGuard] },
+  { path: 'inventory/items-history', component: ItemsHistoryComponent, canActivate: [authGuard] },
+  { path: 'inventory/brand-wise', component: BrandWiseComponent, canActivate: [authGuard] },
+  { path: 'inventory/sub-brand-wise', component: SubBrandWiseComponent, canActivate: [authGuard] },
 
-  // PURCHASES
-  { path: 'purchases/add-purchase', component: AddPurchaseComponent },
-  { path: 'purchases/refund-purchase', component: RefundPurchaseComponent },
-  { path: 'purchases/purchase-list', component: PurchaseListComponent },
-  { path: 'purchases/supplier-accounts', component: SupplierAccountsComponent },
+  // PURCHASES (protected)
+  { path: 'purchases/add-purchase', component: AddPurchaseComponent, canActivate: [authGuard] },
+  { path: 'purchases/refund-purchase', component: RefundPurchaseComponent, canActivate: [authGuard] },
+  { path: 'purchases/purchase-list', component: PurchaseListComponent, canActivate: [authGuard] },
+  { path: 'purchases/supplier-accounts', component: SupplierAccountsComponent, canActivate: [authGuard] },
 
-  // HR
-  { path: 'hr/user-registration', component: UserRegistrationComponent },
-  { path: 'hr/customer-registration', component: CustomerRegistrationComponent },
-  { path: 'hr/mazdoor-registration', component: MazdoorRegistrationComponent },
-  { path: 'hr/driver-registration', component: DriverRegistrationComponent },
-  { path: 'hr/admin-registration', component: AdminRegistrationComponent },
-  { path: 'hr/account-registration', component: AccountRegistrationComponent },
-  { path: 'hr/customer-list', component: CustomerListComponent },
-  { path: 'hr/mazdoor-list', component: MazdoorListComponent },
-  { path: 'hr/driver-list', component: DriverListComponent },
-  { path: 'hr/booking-history', component: BookingHistoryComponent },
-  { path: 'hr/customer-details', component: CustomerDetailsComponent },
+  // HR (protected)
+  { path: 'hr/user-registration', component: UserRegistrationComponent, canActivate: [authGuard] },
+  { path: 'hr/customer-registration', component: CustomerRegistrationComponent, canActivate: [authGuard] },
+  { path: 'hr/mazdoor-registration', component: MazdoorRegistrationComponent, canActivate: [authGuard] },
+  { path: 'hr/driver-registration', component: DriverRegistrationComponent, canActivate: [authGuard] },
+  { path: 'hr/admin-registration', component: AdminRegistrationComponent, canActivate: [authGuard] },
+  { path: 'hr/account-registration', component: AccountRegistrationComponent, canActivate: [authGuard] },
+  { path: 'hr/customer-list', component: CustomerListComponent, canActivate: [authGuard] },
+  { path: 'hr/mazdoor-list', component: MazdoorListComponent, canActivate: [authGuard] },
+  { path: 'hr/driver-list', component: DriverListComponent, canActivate: [authGuard] },
+  { path: 'hr/booking-history', component: BookingHistoryComponent, canActivate: [authGuard] },
+  { path: 'hr/customer-details', component: CustomerDetailsComponent, canActivate: [authGuard] },
 
-  // REPORTS
-  { path: 'reports/expenses-period', component: ExpensesPeriodComponent },
-  { path: 'reports/expenses-each-day', component: ExpensesEachDayComponent },
-  { path: 'reports/categories', component: CategoriesReportComponent },
-  { path: 'reports/expense-ledger', component: ExpenseLedgerComponent },
-  { path: 'reports/profit-by-area', component: ProfitByAreaComponent },
-  { path: 'reports/purchase-report', component: PurchaseReportComponent },
-  { path: 'reports/total-stock', component: TotalStockComponent },
-  { path: 'reports/sub-project-stock', component: SubProjectStockComponent },
-  { path: 'reports/sale-details', component: SaleDetailsComponent },
-  { path: 'reports/customer-sale-report', component: CustomerSaleReportComponent },
+  // REPORTS (protected)
+  { path: 'reports/expenses-period', component: ExpensesPeriodComponent, canActivate: [authGuard] },
+  { path: 'reports/expenses-each-day', component: ExpensesEachDayComponent, canActivate: [authGuard] },
+  { path: 'reports/categories', component: CategoriesReportComponent, canActivate: [authGuard] },
+  { path: 'reports/expense-ledger', component: ExpenseLedgerComponent, canActivate: [authGuard] },
+  { path: 'reports/profit-by-area', component: ProfitByAreaComponent, canActivate: [authGuard] },
+  { path: 'reports/purchase-report', component: PurchaseReportComponent, canActivate: [authGuard] },
+  { path: 'reports/total-stock', component: TotalStockComponent, canActivate: [authGuard] },
+  { path: 'reports/sub-project-stock', component: SubProjectStockComponent, canActivate: [authGuard] },
+  { path: 'reports/sale-details', component: SaleDetailsComponent, canActivate: [authGuard] },
+  { path: 'reports/customer-sale-report', component: CustomerSaleReportComponent, canActivate: [authGuard] },
 
-  // EXPENSES
-  { path: 'expenses', component: ExpensesComponent },
-
-  // SETTINGS
-  { path: 'settings', component: SettingsComponent },
-
-  // WILDCARD — ALWAYS LAST
   { path: '**', redirectTo: 'dashboard' }
 ];

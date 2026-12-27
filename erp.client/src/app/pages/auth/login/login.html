@@ -116,7 +116,7 @@
             <button type="button" (click)="togglePassword()"
                     [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
                     [attr.aria-pressed]="showPassword" class="reveal-btn">
-              <i class="fa-solid" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'" aria-hidden="true"></i>
+              <i class="fa-solid" [ngClass]="showPassword ? 'fa-eye' : 'fa-eye-slash'" aria-hidden="true"></i>
             </button>
           </div>
           <p *ngIf="passwordError" id="password-error" class="field-error">{{ passwordError }}</p>

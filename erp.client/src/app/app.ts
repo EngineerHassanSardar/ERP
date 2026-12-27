@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterModule, RouterOutlet, NavigationEnd } from '@angular/router';
+import { Router, RouterModule, RouterOutlet, NavigationEnd, NavigationStart } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'app-root',
@@ -8,25 +10,38 @@ import { Router, RouterModule, RouterOutlet, NavigationEnd } from '@angular/rout
   imports: [CommonModule, RouterModule, RouterOutlet],
   templateUrl: './app.html'
 })
-export class AppComponent {
-  isSidebarPinned: boolean = true;
-  isSidebarCollapsed: boolean = false;
+export class AppComponent implements OnDestroy {
+  isSidebarPinned = true;
+  isSidebarCollapsed = false;
 
-  isInventoryOpen: boolean = false;
-  isPurchasesOpen: boolean = false;
-  isHrOpen: boolean = false;
-  isReportsOpen: boolean = false;
+  isInventoryOpen = false;
+  isPurchasesOpen = false;
+  isHrOpen = false;
+  isReportsOpen = false;
 
-  isLoginPage: boolean = false;
+  isLoginPage = true;
+
+  private routerSub?: Subscription;
 
   constructor(private router: Router) {
-    this.isLoginPage = this.router.url.startsWith('/login');
+    this.isLoginPage = this.checkIsLoginUrl(this.router.url);
 
-    this.router.events.subscribe(event => {
-      if (event instanceof NavigationEnd) {
-        this.isLoginPage = event.url === '/login' || event.url.startsWith('/login?');
-      }
-    });
+    this.routerSub = this.router.events
+      .pipe(filter((e): e is NavigationStart | NavigationEnd =>
+        e instanceof NavigationStart || e instanceof NavigationEnd))
+      .subscribe(event => {
+        if (event instanceof NavigationStart) {
+          this.isLoginPage = this.checkIsLoginUrl(event.url);
+        } else {
+          this.isLoginPage = this.checkIsLoginUrl(event.urlAfterRedirects);
+        }
+      });
+  }
+
+  private checkIsLoginUrl(url: string): boolean {
+    if (!url) return true;
+    const path = url.split('?')[0].split('#')[0];
+    return path === '/login' || path === '' || path === '/';
   }
 
   toggleSidebar() {
@@ -52,4 +67,14 @@ export class AppComponent {
   togglePurchases() { this.isPurchasesOpen = !this.isPurchasesOpen; }
   toggleHr()        { this.isHrOpen = !this.isHrOpen; }
   toggleReports()   { this.isReportsOpen = !this.isReportsOpen; }
+
+  logout() {
+    localStorage.removeItem('token');
+    sessionStorage.removeItem('token');
+    this.router.navigate(['/login']);
+  }
+
+  ngOnDestroy(): void {
+    this.routerSub?.unsubscribe();
+  }
 }
