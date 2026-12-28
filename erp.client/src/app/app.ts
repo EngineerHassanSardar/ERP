@@ -18,6 +18,7 @@ export class AppComponent implements OnDestroy {
   isPurchasesOpen = false;
   isHrOpen = false;
   isReportsOpen = false;
+  isSystemOpen = false;
 
   isLoginPage = true;
 
@@ -60,6 +61,7 @@ export class AppComponent implements OnDestroy {
       this.isPurchasesOpen = false;
       this.isHrOpen = false;
       this.isReportsOpen = false;
+      this.isSystemOpen = false;
     }
   }
 
@@ -67,8 +69,25 @@ export class AppComponent implements OnDestroy {
   togglePurchases() { this.isPurchasesOpen = !this.isPurchasesOpen; }
   toggleHr()        { this.isHrOpen = !this.isHrOpen; }
   toggleReports()   { this.isReportsOpen = !this.isReportsOpen; }
+  toggleSystem()    { this.isSystemOpen = !this.isSystemOpen; }
 
   logout() {
+    // ✅ Save logout activity
+    const log = JSON.parse(localStorage.getItem('activityLog') || '[]');
+    log.unshift({
+      id: Date.now(),
+      userName: 'Admin User',
+      userEmail: 'admin@nexus.com',
+      role: 'Super Admin',
+      action: 'Logout',
+      time: new Date().toLocaleString(),
+      uniqueId: 'USR-ADM-001',   // ⬅️ IP ki jagah Unique ID
+      device: navigator.userAgent.includes('Edg') ? 'Windows / Edge' : 'Windows / Chrome',
+      status: 'Success'
+    });
+    localStorage.setItem('activityLog', JSON.stringify(log));
+
+    // Token hatao
     localStorage.removeItem('token');
     sessionStorage.removeItem('token');
     this.router.navigate(['/login']);

@@ -1,6 +1,5 @@
-import { Routes } from '@angular/router';
+import { Routes, Router, CanActivateFn } from '@angular/router';
 import { inject } from '@angular/core';
-import { Router, CanActivateFn } from '@angular/router';
 
 // Auth
 import { LoginComponent } from './pages/auth/login/login';
@@ -10,10 +9,17 @@ import { EstimatorsComponent } from './pages/estimators/estimators.component';
 // POS & Sales
 import { PosTerminalComponent } from './pages/pos/pos-terminal/pos-terminal';
 import { SaleDetailsComponent } from './pages/reports/sale-details/sale-details';
+
 // Expenses
 import { ExpensesComponent } from './pages/expenses/expenses';
+
+// System
+import { UserRoleComponent } from './pages/System/system';
+import { ActivityLogComponent } from './pages/System/activity-log.component'; // ⬅️ Naya
+
 // Settings
 import { SettingsComponent } from './pages/settings/settings';
+
 // Inventory
 import { AddItemComponent } from './pages/inventory/add-item/add-item';
 import { TotalItemsComponent } from './pages/inventory/total-items/total-items';
@@ -125,13 +131,19 @@ export const routes: Routes = [
   { path: 'reports/sub-project-stock', component: SubProjectStockComponent, canActivate: [authGuard] },
   { path: 'reports/sale-details', component: SaleDetailsComponent, canActivate: [authGuard] },
   { path: 'reports/customer-sale-report', component: CustomerSaleReportComponent, canActivate: [authGuard] },
-    // EXPENSES
+
+  // EXPENSES
   { path: 'expenses', component: ExpensesComponent },
 
   // SETTINGS
-  { path: 'settings', component: SettingsComponent },
+  { path: 'settings', component: SettingsComponent, canActivate: [authGuard] },
+
+  // SYSTEM — User & Role
+  { path: 'settings/user-role', component: UserRoleComponent, canActivate: [authGuard] },
+
+  // SYSTEM — Activity Log (⬅️ Naya)
+  { path: 'settings/activity', component: ActivityLogComponent, canActivate: [authGuard] },
 
   // WILDCARD — must be last
-  
   { path: '**', redirectTo: 'dashboard' }
 ];

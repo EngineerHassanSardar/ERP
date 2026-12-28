@@ -66,6 +66,29 @@ export class LoginComponent implements OnDestroy {
     // ✅ Temporary dummy login — backend ready hone tak
     setTimeout(() => {
       this.isLoading = false;
+
+      // ✅ Save login activity (safe handling)
+      const emailValue: string = (this.email || '').trim();
+      const userNameValue: string = emailValue ? emailValue.split('@')[0] : 'User';
+
+      // ✅ Unique ID generate karo (har user ki apni)
+      const uniqueId = 'USR-' + userNameValue.toUpperCase().slice(0, 3) + '-' +
+        Math.floor(100 + Math.random() * 900);
+
+      const log = JSON.parse(localStorage.getItem('activityLog') || '[]');
+      log.unshift({
+        id: Date.now(),
+        userName: userNameValue,
+        userEmail: emailValue || 'unknown@nexus.com',
+        role: 'User',
+        action: 'Login',
+        time: new Date().toLocaleString(),
+        uniqueId: uniqueId,   // ⬅️ IP ki jagah Unique ID
+        device: navigator.userAgent.includes('Edg') ? 'Windows / Edge' : 'Windows / Chrome',
+        status: 'Success'
+      });
+      localStorage.setItem('activityLog', JSON.stringify(log));
+
       const storage = this.rememberMe ? localStorage : sessionStorage;
       storage.setItem('token', 'dummy-token-' + Date.now());
       this.router.navigate(['/dashboard']);
