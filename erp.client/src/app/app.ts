@@ -81,7 +81,6 @@ export class AppComponent implements OnDestroy {
       role: 'Super Admin',
       action: 'Logout',
       time: new Date().toLocaleString(),
-      uniqueId: 'USR-ADM-001',   // ⬅️ IP ki jagah Unique ID
       device: navigator.userAgent.includes('Edg') ? 'Windows / Edge' : 'Windows / Chrome',
       status: 'Success'
     });

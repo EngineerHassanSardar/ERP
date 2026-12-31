@@ -18,22 +18,36 @@ interface User {
   selector: 'app-user-role',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './system.html',
-  //styleUrls: ['./system.css']
+  templateUrl: './system.html'
 })
 export class UserRoleComponent {
   users: User[] = [
-    { id: 1, name: 'Admin User', username: 'admin', email: 'admin@nexus.com', phone: '03001234567', role: 'Super Admin', status: 'Active', modules: ['Dashboard', 'POS Terminal', 'Inventory', 'Purchases', 'Estimators', 'Human Resource', 'Reports'] },
+    { id: 1, name: 'Admin User', username: 'admin', email: 'admin@nexus.com', phone: '03001234567', role: 'Super Admin', status: 'Active', modules: ['Dashboard', 'POS Terminal', 'Inventory', 'Purchases', 'Estimators', 'Human Resource', 'Reports', 'Expenses', 'System'] },
     { id: 2, name: 'Ahmed Khan', username: 'ahmed', email: 'ahmed@nexus.com', phone: '03111234567', role: 'Manager', status: 'Active', modules: ['Dashboard', 'Inventory', 'Reports'] },
   ];
 
   showForm = false;
   editingUser: User | null = null;
+  showPassword = false;
+
   form: User = this.emptyForm();
+  password = '';
 
   roles: string[] = ['Super Admin', 'Admin', 'Manager', 'Cashier / POS Operator', 'Inventory Manager', 'HR Manager', 'Accountant', 'Viewer'];
 
-  modules: string[] = ['Dashboard', 'POS Terminal', 'Inventory', 'Purchases', 'Estimators', 'Human Resource', 'Reports'];
+  modules: string[] = ['Dashboard', 'POS Terminal', 'Inventory', 'Purchases', 'Estimators', 'Human Resource', 'Reports', 'Expenses', 'System'];
+
+  moduleIcons: { [key: string]: string } = {
+    'Dashboard': 'fa-chart-pie',
+    'POS Terminal': 'fa-cash-register',
+    'Inventory': 'fa-box',
+    'Purchases': 'fa-cart-flatbed',
+    'Estimators': 'fa-calculator',
+    'Human Resource': 'fa-users',
+    'Reports': 'fa-chart-line',
+    'Expenses': 'fa-receipt',
+    'System': 'fa-gear'
+  };
 
   emptyForm(): User {
     return {
@@ -52,12 +66,20 @@ export class UserRoleComponent {
   openAddForm() {
     this.editingUser = null;
     this.form = this.emptyForm();
+    this.password = '';
+    this.showPassword = false;
     this.showForm = true;
   }
 
   closeForm() {
     this.showForm = false;
     this.form = this.emptyForm();
+    this.password = '';
+    this.showPassword = false;
+  }
+
+  togglePassword() {
+    this.showPassword = !this.showPassword;
   }
 
   onFileSelected(event: any) {
@@ -94,6 +116,8 @@ export class UserRoleComponent {
   editUser(user: User) {
     this.editingUser = user;
     this.form = { ...user };
+    this.password = '';
+    this.showPassword = false;
     this.showForm = true;
   }
 

@@ -9,7 +9,6 @@ interface Activity {
   role: string;
   action: 'Login' | 'Logout';
   time: string;
-  uniqueId: string;   // ⬅️ IP ki jagah Unique ID
   device: string;
   status: 'Success' | 'Failed';
 }
@@ -90,7 +89,6 @@ interface Activity {
               <th class="text-left px-4 py-3 font-semibold text-slate-600">Role</th>
               <th class="text-left px-4 py-3 font-semibold text-slate-600">Action</th>
               <th class="text-left px-4 py-3 font-semibold text-slate-600">Date & Time</th>
-              <th class="text-left px-4 py-3 font-semibold text-slate-600">Unique ID</th>   <!-- ⬅️ Naya -->
               <th class="text-left px-4 py-3 font-semibold text-slate-600">Device</th>
               <th class="text-left px-4 py-3 font-semibold text-slate-600">Status</th>
             </tr>
@@ -117,7 +115,6 @@ interface Activity {
                 </span>
               </td>
               <td class="px-4 py-3 text-slate-600">{{ a.time }}</td>
-              <td class="px-4 py-3 text-slate-600 font-mono text-xs">{{ a.uniqueId }}</td>   <!-- ⬅️ Naya -->
               <td class="px-4 py-3 text-slate-600">{{ a.device }}</td>
               <td class="px-4 py-3">
                 <span class="px-2 py-0.5 rounded-full text-xs font-medium"
@@ -128,7 +125,7 @@ interface Activity {
             </tr>
 
             <tr *ngIf="filteredActivities.length === 0">
-              <td colspan="7" class="px-4 py-8 text-center text-slate-400 text-sm">
+              <td colspan="6" class="px-4 py-8 text-center text-slate-400 text-sm">
                 No activity found
               </td>
             </tr>
@@ -150,12 +147,11 @@ export class ActivityLogComponent implements OnInit {
     if (stored) {
       this.activities = JSON.parse(stored);
     } else {
-      // Demo data — har user ka unique ID
       this.activities = [
-        { id: 1, userName: 'Admin User', userEmail: 'admin@nexus.com', role: 'Super Admin', action: 'Login', time: '2026-12-28 11:20 AM', uniqueId: 'USR-ADM-001', device: 'Windows / Chrome', status: 'Success' },
-        { id: 2, userName: 'Ahmed Khan', userEmail: 'ahmed@nexus.com', role: 'Manager', action: 'Login', time: '2026-12-28 10:45 AM', uniqueId: 'USR-MGR-002', device: 'Windows / Edge', status: 'Success' },
-        { id: 3, userName: 'Ahmed Khan', userEmail: 'ahmed@nexus.com', role: 'Manager', action: 'Logout', time: '2026-12-28 11:05 AM', uniqueId: 'USR-MGR-002', device: 'Windows / Edge', status: 'Success' },
-        { id: 4, userName: 'Admin User', userEmail: 'admin@nexus.com', role: 'Super Admin', action: 'Logout', time: '2026-12-27 06:30 PM', uniqueId: 'USR-ADM-001', device: 'Windows / Chrome', status: 'Success' },
+        { id: 1, userName: 'Admin User', userEmail: 'admin@nexus.com', role: 'Super Admin', action: 'Login', time: '2026-12-28 11:20 AM', device: 'Windows / Chrome', status: 'Success' },
+        { id: 2, userName: 'Ahmed Khan', userEmail: 'ahmed@nexus.com', role: 'Manager', action: 'Login', time: '2026-12-28 10:45 AM', device: 'Windows / Edge', status: 'Success' },
+        { id: 3, userName: 'Ahmed Khan', userEmail: 'ahmed@nexus.com', role: 'Manager', action: 'Logout', time: '2026-12-28 11:05 AM', device: 'Windows / Edge', status: 'Success' },
+        { id: 4, userName: 'Admin User', userEmail: 'admin@nexus.com', role: 'Super Admin', action: 'Logout', time: '2026-12-27 06:30 PM', device: 'Windows / Chrome', status: 'Success' },
       ];
       localStorage.setItem('activityLog', JSON.stringify(this.activities));
     }
@@ -173,8 +169,7 @@ export class ActivityLogComponent implements OnInit {
       list = list.filter(a =>
         a.userName.toLowerCase().includes(q) ||
         a.userEmail.toLowerCase().includes(q) ||
-        a.role.toLowerCase().includes(q) ||
-        a.uniqueId.toLowerCase().includes(q)
+        a.role.toLowerCase().includes(q)
       );
     }
 

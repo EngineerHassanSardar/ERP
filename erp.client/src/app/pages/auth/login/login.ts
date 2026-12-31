@@ -71,9 +71,6 @@ export class LoginComponent implements OnDestroy {
       const emailValue: string = (this.email || '').trim();
       const userNameValue: string = emailValue ? emailValue.split('@')[0] : 'User';
 
-      // ✅ Unique ID generate karo (har user ki apni)
-      const uniqueId = 'USR-' + userNameValue.toUpperCase().slice(0, 3) + '-' +
-        Math.floor(100 + Math.random() * 900);
 
       const log = JSON.parse(localStorage.getItem('activityLog') || '[]');
       log.unshift({
@@ -83,7 +80,6 @@ export class LoginComponent implements OnDestroy {
         role: 'User',
         action: 'Login',
         time: new Date().toLocaleString(),
-        uniqueId: uniqueId,   // ⬅️ IP ki jagah Unique ID
         device: navigator.userAgent.includes('Edg') ? 'Windows / Edge' : 'Windows / Chrome',
         status: 'Success'
       });
